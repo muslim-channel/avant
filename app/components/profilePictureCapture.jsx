@@ -704,5 +704,6 @@ export default ProfilePictureCapture;
 // # name
 // # contact 
 // # next of kin contact
+// Job Category
 
 // # photo

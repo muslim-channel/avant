@@ -108,6 +108,7 @@ export const getJobApplications = async (filters = {}) => {
             }
         });
 
+        queryParams.append("registra", "ezvisa")
         const queryString = queryParams.toString();
         const url = `${API_BASE_URL}/api/gen/travel_applications/${queryString ? `?${queryString}` : ''}`;
 

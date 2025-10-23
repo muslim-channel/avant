@@ -1049,7 +1049,9 @@ const HeroSection = () => {
             <section className="hero-section cFlex">
                 <div>
                     <div className='cFlex'>
-                        <img src="/images/logo.jpg" className="hero-logo" alt="" />
+                        <div className="bg-white p-3 rounded">
+                            <img src="/images/logo.jpg" className="hero-logo" alt="" />
+                        </div>
                     </div>
                     <div className="cFlex mt-5">
                         <a href='/application' >
