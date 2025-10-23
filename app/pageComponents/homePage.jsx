@@ -36,7 +36,6 @@ const HomePage = () => {
             <div className='cFlex py-4 my-4' style={{ overflowX: "scroll" }}>
                 <img className='w-auto' height={200} src="/images/partners.png" alt="" />
             </div> */}
-            {/* <Footer /> */}
         </>
     );
 };
