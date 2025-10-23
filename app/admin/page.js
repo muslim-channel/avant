@@ -10,6 +10,7 @@ import * as XLSX from 'xlsx';
 import { startTopLoader } from "@/functions";
 import { getJobApplications, updateJobApplicationStatus, bulkUpdateJobApplications } from "../api";
 import { AuthContext } from "../context_hooks/AuthContext";
+import Link from "next/link";
 
 export default function JobApplications() {
   // ======================== STATE ========================
@@ -295,7 +296,13 @@ export default function JobApplications() {
     <div className="job-applications-page">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Job Applications</h1>
+          <h1 className="page-title">Travellers KYC</h1>
+          <Link href={"/admin/application"} className="text-decoration-none" >
+            <button className="action-btn export" >
+              <Icon icon="mdi:file-excel" />
+              New KYC
+            </button>
+          </Link>
         </div>
       </div>
 

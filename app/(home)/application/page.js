@@ -2,29 +2,47 @@
 
 import React, { useState } from 'react';
 import { submitJobApplication } from '@/app/api';
-import CameraCapture from '@/app/components/cameraCapture';
 
 const ApplicationPage = () => {
     const [formData, setFormData] = useState({
         full_name: '',
-        position: '',
+        dob: '',
+        gender: 'Male',
+        nationality: '',
+        id_number: '',
         phone: '',
-        kin_contact: ''
+        email: '',
+        district: '',
+        next_of_kin: '',
+        kin_contact: '',
+        position: '',
+        country: 'UAE',
+        availability: '',
+        education_level: '',
+        institutions: '',
+        skills: '',
+        job_title: '',
+        employer: '',
+        duration: '',
+        duties: '',
+        languages: '',
+        declaration: false,
+        signature: '',
+        declaration_date: ''
     });
 
-    const [capturedPhoto, setCapturedPhoto] = useState(null);
-    const [showCamera, setShowCamera] = useState(false);
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
 
     const handleInputChange = (e) => {
-        const { name, value } = e.target;
+        const { name, value, type, checked } = e.target;
         setFormData(prev => ({
             ...prev,
-            [name]: value
+            [name]: type === 'checkbox' ? checked : value
         }));
 
+        // Clear error when user starts typing
         if (errors[name]) {
             setErrors(prev => ({
                 ...prev,
@@ -33,50 +51,69 @@ const ApplicationPage = () => {
         }
     };
 
-    const handleImageCapture = (imageData) => {
-        setCapturedPhoto(imageData);
-        setShowCamera(false);
-    };
-
-    const handleRemoveImage = () => {
-        setCapturedPhoto(null);
-    };
-
     const validateForm = () => {
         const newErrors = {};
 
         // Required fields validation
-        if (!formData.full_name || formData.full_name.trim() === '') {
-            newErrors.full_name = 'Full name is required';
+        const requiredFields = [
+            { field: 'full_name', message: 'Full name is required' },
+            { field: 'dob', message: 'Date of birth is required' },
+            { field: 'nationality', message: 'Nationality is required' },
+            { field: 'id_number', message: 'ID/Passport number is required' },
+            { field: 'phone', message: 'Phone number is required' }
+        ];
+
+        requiredFields.forEach(({ field, message }) => {
+            if (!formData[field] || formData[field].trim() === '') {
+                newErrors[field] = message;
+            }
+        });
+
+        // Email validation (if provided)
+        if (formData.email && formData.email.trim() !== '') {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(formData.email)) {
+                newErrors.email = 'Please enter a valid email address';
+            }
         }
 
-        if (!formData.position || formData.position.trim() === '') {
-            newErrors.position = 'Position is required';
-        }
-
-        if (!formData.phone || formData.phone.trim() === '') {
-            newErrors.phone = 'Phone number is required';
-        } else {
-            // Phone validation
+        // Phone validation
+        if (formData.phone) {
             const phoneRegex = /^[\+]?[0-9\s\-\(\)]{10,}$/;
             if (!phoneRegex.test(formData.phone)) {
                 newErrors.phone = 'Please enter a valid phone number';
             }
         }
 
-        if (!formData.kin_contact || formData.kin_contact.trim() === '') {
-            newErrors.kin_contact = 'Next of kin contact is required';
-        } else {
-            // Kin contact validation
-            const phoneRegex = /^[\+]?[0-9\s\-\(\)]{10,}$/;
-            if (!phoneRegex.test(formData.kin_contact)) {
-                newErrors.kin_contact = 'Please enter a valid phone number';
+        // Date of birth validation (must be at least 18 years old)
+        if (formData.dob) {
+            const today = new Date();
+            const birthDate = new Date(formData.dob);
+            var age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+
+            if (age < 18) {
+                newErrors.dob = 'You must be at least 18 years old';
             }
         }
 
-        // Photo validation
-        if (!capturedPhoto) {
-            newErrors.other_upload = 'Please capture a photo';
+        // Declaration validation
+        if (!formData.declaration) {
+            newErrors.declaration = 'You must accept the declaration';
+        }
+
+        // Signature validation
+        if (!formData.signature || formData.signature.trim() === '') {
+            newErrors.signature = 'Signature is required';
+        }
+
+        // Declaration date validation
+        if (!formData.declaration_date) {
+            newErrors.declaration_date = 'Declaration date is required';
         }
 
         return newErrors;
@@ -89,6 +126,7 @@ const ApplicationPage = () => {
         setErrors(formErrors);
 
         if (Object.keys(formErrors).length > 0) {
+            // Scroll to first error
             const firstErrorField = Object.keys(formErrors)[0];
             const errorElement = document.getElementById(firstErrorField);
             if (errorElement) {
@@ -101,35 +139,25 @@ const ApplicationPage = () => {
         setIsSubmitting(true);
 
         try {
-            // Convert base64 image to file
+            // Extract files from form
+            const formElement = document.querySelector('.application-form');
             const files = {};
 
-            if (capturedPhoto) {
-                const base64Data = capturedPhoto.split(',')[1];
-                const byteCharacters = atob(base64Data);
-                const byteNumbers = new Array(byteCharacters.length);
-                for (let i = 0; i < byteCharacters.length; i++) {
-                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+            // Get file inputs
+            const fileInputs = formElement.querySelectorAll('input[type="file"]');
+            fileInputs.forEach(input => {
+                if (input.files && input.files.length > 0) {
+                    files[input.name] = input.files[0];
                 }
-                const byteArray = new Uint8Array(byteNumbers);
-                const blob = new Blob([byteArray], { type: 'image/jpeg' });
-                files.other_upload = new File([blob], 'other_upload.jpg', { type: 'image/jpeg' });
+            });
+
+            var updatedFormData = {
+                ...formData,
+                phone_number: formData.phone,
             }
 
-            // Add default values for backend required fields
-            const submissionData = {
-                ...formData,
-                dob: '2000-01-01',
-                nationality: 'Ugandan',
-                id_number: 'N/A',
-                country: 'Uganda',
-                declaration: true,
-                registra: "ezvisa",
-                signature: formData.full_name,
-                declaration_date: new Date().toISOString().split('T')[0]
-            };
-
-            const result = await submitJobApplication(submissionData, files);
+            // Submit the application
+            var result = await submitJobApplication(formData, files);
 
             if (result.success) {
                 console.log('Application submitted successfully:', result.data);
@@ -149,42 +177,45 @@ const ApplicationPage = () => {
 
     const handleSuccessClose = () => {
         setShowSuccess(false);
-        // Reset form
+        window.location.href = '/';
         setFormData({
             full_name: '',
-            position: '',
+            dob: '',
+            gender: 'Male',
+            nationality: '',
+            id_number: '',
             phone: '',
-            kin_contact: ''
+            email: '',
+            district: '',
+            next_of_kin: '',
+            kin_contact: '',
+            position: '',
+            country: 'UAE',
+            availability: '',
+            education_level: '',
+            institutions: '',
+            skills: '',
+            job_title: '',
+            employer: '',
+            duration: '',
+            duties: '',
+            languages: '',
+            declaration: false,
+            signature: '',
+            declaration_date: ''
         });
-        setCapturedPhoto(null);
         setErrors({});
-        // Redirect to home
-        window.location.href = '/';
     };
 
     return (
-        <div className="bg-light py-5">
-            <div className='cFlex'>
-                <div className="bg-white p-3 rounded mb-5">
-                    <img src="/images/logo.jpg" height={100} className="" alt="" />
-                </div>
-            </div>
-            {/* Camera Modal */}
-            {showCamera && (
-                <CameraCapture
-                    documentType="other_upload"
-                    onCapture={handleImageCapture}
-                    onClose={() => setShowCamera(false)}
-                />
-            )}
-
+        <div className="page-wrapper">
             {/* Success Modal */}
             {showSuccess && (
                 <div className="success-modal">
                     <div className="success-overlay" onClick={handleSuccessClose}></div>
                     <div className="success-content">
                         <div className="success-icon">
-                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <circle cx="12" cy="12" r="10" />
                                 <path d="m9 12 2 2 4-4" />
                             </svg>
@@ -192,90 +223,24 @@ const ApplicationPage = () => {
                         <h3>Application Submitted Successfully!</h3>
                         <p>Thank you for your application. We will review your information and contact you soon.</p>
                         <button onClick={handleSuccessClose} className="success-btn">
-                            Done
+                            Ok, No problem
                         </button>
                     </div>
                 </div>
             )}
 
             {/* Main Form */}
-            <div className="page-container ">
+            <div className="page-container my-5">
                 <div className="page-header">
-                    <h1>Job Application Form</h1>
+                    <h2>Traveller Application Form</h2>
                 </div>
 
                 <form onSubmit={handleSubmit} className="application-form">
-                    {/* Photo Capture Section */}
+                    {/* Section A: Personal Information */}
                     <div className="form-section">
-                        <h3 className="section-title">📷 Upload Photo *</h3>
-                        <p className="section-description">
-                            Capture a clear photo of yourself or your document
-                        </p>
-
-                        <div className="photo-section" id="other_upload">
-                            {capturedPhoto ? (
-                                <div className="photo-preview">
-                                    <img src={capturedPhoto} alt="Captured photo" />
-                                    <div className="photo-overlay">
-                                        <div className="overlay-content">
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowCamera(true)}
-                                                className="overlay-btn retake-btn"
-                                            >
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                                    <polyline points="1 4 1 10 7 10" />
-                                                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-                                                </svg>
-                                                Retake
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={handleRemoveImage}
-                                                className="overlay-btn remove-btn"
-                                            >
-                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                                    <polyline points="3 6 5 6 21 6" />
-                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                                                </svg>
-                                                Remove
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="photo-placeholder">
-                                    <div className="placeholder-icon">
-                                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                                            <circle cx="12" cy="13" r="4" />
-                                        </svg>
-                                    </div>
-                                    <p>No photo captured yet</p>
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowCamera(true)}
-                                        className="capture-btn"
-                                    >
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                                            <circle cx="12" cy="13" r="4" />
-                                        </svg>
-                                        Capture Photo
-                                    </button>
-                                </div>
-                            )}
-                            {errors.other_upload && (
-                                <span className="error-message">{errors.other_upload}</span>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Personal Information */}
-                    <div className="form-section">
-                        <h3 className="section-title">👤 Personal Information</h3>
+                        <h3 className="section-title">Personal Information</h3>
                         <div className="form-grid">
-                            <div className="form-group full-width">
+                            <div className="form-group">
                                 <label htmlFor="full_name">Full Name *</label>
                                 <input
                                     type="text"
@@ -289,31 +254,70 @@ const ApplicationPage = () => {
                                 {errors.full_name && <span className="error-message">{errors.full_name}</span>}
                             </div>
 
-                            <div className="form-group full-width">
-                                <label htmlFor="position">Position Applied For *</label>
-                                <select
-                                    id="position"
-                                    name="position"
-                                    value={formData.position}
+                            <div className="form-group">
+                                <label htmlFor="dob">Date of Birth *</label>
+                                <input
+                                    type="date"
+                                    id="dob"
+                                    name="dob"
+                                    value={formData.dob}
                                     onChange={handleInputChange}
-                                    className={errors.position ? 'error' : ''}
+                                    className={errors.dob ? 'error' : ''}
+                                />
+                                {errors.dob && <span className="error-message">{errors.dob}</span>}
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="gender">Gender *</label>
+                                <select
+                                    id="gender"
+                                    name="gender"
+                                    value={formData.gender}
+                                    onChange={handleInputChange}
+                                    className={errors.gender ? 'error' : ''}
                                 >
-                                    <option value="">Select a position</option>
-                                    <option value="Cleaner">Cleaner</option>
-                                    <option value="Bike Rider">Bike Rider</option>
-                                    <option value="Construction">Construction</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
                                 </select>
-                                {errors.position && <span className="error-message">{errors.position}</span>}
+                                {errors.gender && <span className="error-message">{errors.gender}</span>}
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="nationality">Nationality *</label>
+                                <input
+                                    type="text"
+                                    id="nationality"
+                                    name="nationality"
+                                    value={formData.nationality}
+                                    onChange={handleInputChange}
+                                    className={errors.nationality ? 'error' : ''}
+                                    placeholder="Enter your nationality"
+                                />
+                                {errors.nationality && <span className="error-message">{errors.nationality}</span>}
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="id_number">ID/Passport Number *</label>
+                                <input
+                                    type="text"
+                                    id="id_number"
+                                    name="id_number"
+                                    value={formData.id_number}
+                                    onChange={handleInputChange}
+                                    className={errors.id_number ? 'error' : ''}
+                                    placeholder="Enter your ID or passport number"
+                                />
+                                {errors.id_number && <span className="error-message">{errors.id_number}</span>}
                             </div>
                         </div>
                     </div>
 
-                    {/* Contact Information */}
+                    {/* Section B: Contact Information */}
                     <div className="form-section">
-                        <h3 className="section-title">📞 Contact Information</h3>
+                        <h3 className="section-title">Contact Information</h3>
                         <div className="form-grid">
                             <div className="form-group">
-                                <label htmlFor="phone">Your Phone Number *</label>
+                                <label htmlFor="phone">Phone Number *</label>
                                 <input
                                     type="tel"
                                     id="phone"
@@ -321,526 +325,666 @@ const ApplicationPage = () => {
                                     value={formData.phone}
                                     onChange={handleInputChange}
                                     className={errors.phone ? 'error' : ''}
-                                    placeholder="+256 700 000000"
+                                    placeholder="Enter your phone number"
                                 />
                                 {errors.phone && <span className="error-message">{errors.phone}</span>}
                             </div>
 
                             <div className="form-group">
-                                <label htmlFor="kin_contact">Next of Kin Contact *</label>
+                                <label htmlFor="email">Email Address</label>
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    value={formData.email}
+                                    onChange={handleInputChange}
+                                    className={errors.email ? 'error' : ''}
+                                    placeholder="Enter your email (optional)"
+                                />
+                                {errors.email && <span className="error-message">{errors.email}</span>}
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="district">District/City</label>
+                                <input
+                                    type="text"
+                                    id="district"
+                                    name="district"
+                                    value={formData.district}
+                                    onChange={handleInputChange}
+                                    placeholder="Enter your district or city"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Section C: Emergency Contact */}
+                    <div className="form-section">
+                        <h3 className="section-title">Emergency Contact</h3>
+                        <div className="form-grid">
+                            <div className="form-group">
+                                <label htmlFor="next_of_kin">Next of Kin Name</label>
+                                <input
+                                    type="text"
+                                    id="next_of_kin"
+                                    name="next_of_kin"
+                                    value={formData.next_of_kin}
+                                    onChange={handleInputChange}
+                                    placeholder="Enter next of kin name"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="kin_contact">Next of Kin Contact</label>
                                 <input
                                     type="tel"
                                     id="kin_contact"
                                     name="kin_contact"
                                     value={formData.kin_contact}
                                     onChange={handleInputChange}
-                                    className={errors.kin_contact ? 'error' : ''}
-                                    placeholder="+256 700 000000"
+                                    placeholder="Enter next of kin contact"
                                 />
-                                {errors.kin_contact && <span className="error-message">{errors.kin_contact}</span>}
                             </div>
                         </div>
                     </div>
 
-                    {/* Form Actions */}
+                    {/* Section D: Job Preference */}
+                    <div className="form-section">
+                        <h3 className="section-title">Job Preference</h3>
+                        <div className="form-grid">
+                            <div className="form-group">
+                                <label htmlFor="position">Position Applied For</label>
+                                <input
+                                    type="text"
+                                    id="position"
+                                    name="position"
+                                    value={formData.position}
+                                    onChange={handleInputChange}
+                                    placeholder="Enter desired position"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="country">Preferred Country</label>
+                                <select
+                                    id="country"
+                                    name="country"
+                                    value={formData.country}
+                                    onChange={handleInputChange}
+                                >
+                                    <option value="UAE">UAE</option>
+                                    <option value="Saudi Arabia">Saudi Arabia</option>
+                                    <option value="Qatar">Qatar</option>
+                                    <option value="Kuwait">Kuwait</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="availability">Available From</label>
+                                <input
+                                    type="date"
+                                    id="availability"
+                                    name="availability"
+                                    value={formData.availability}
+                                    onChange={handleInputChange}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Section E: Education & Training */}
+                    <div className="form-section">
+                        <h3 className="section-title">Education & Training</h3>
+                        <div className="form-grid">
+                            <div className="form-group">
+                                <label htmlFor="education_level">Highest Education Level</label>
+                                <input
+                                    type="text"
+                                    id="education_level"
+                                    name="education_level"
+                                    value={formData.education_level}
+                                    onChange={handleInputChange}
+                                    placeholder="e.g., High School, Bachelor's"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="institutions">Institution(s) Attended</label>
+                                <input
+                                    type="text"
+                                    id="institutions"
+                                    name="institutions"
+                                    value={formData.institutions}
+                                    onChange={handleInputChange}
+                                    placeholder="Enter institution names"
+                                />
+                            </div>
+
+                            <div className="form-group full-width">
+                                <label htmlFor="skills">Skills & Certifications</label>
+                                <textarea
+                                    id="skills"
+                                    name="skills"
+                                    value={formData.skills}
+                                    onChange={handleInputChange}
+                                    placeholder="List your relevant skills and certifications"
+                                    rows="3"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Section F: Work Experience */}
+                    <div className="form-section">
+                        <h3 className="section-title">Work Experience</h3>
+                        <div className="form-grid">
+                            <div className="form-group">
+                                <label htmlFor="job_title">Previous Job Title</label>
+                                <input
+                                    type="text"
+                                    id="job_title"
+                                    name="job_title"
+                                    value={formData.job_title}
+                                    onChange={handleInputChange}
+                                    placeholder="Enter previous job title"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="employer">Employer Name</label>
+                                <input
+                                    type="text"
+                                    id="employer"
+                                    name="employer"
+                                    value={formData.employer}
+                                    onChange={handleInputChange}
+                                    placeholder="Enter employer name"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="duration">Employment Duration</label>
+                                <input
+                                    type="text"
+                                    id="duration"
+                                    name="duration"
+                                    value={formData.duration}
+                                    onChange={handleInputChange}
+                                    placeholder="e.g., 2 years"
+                                />
+                            </div>
+
+                            <div className="form-group full-width">
+                                <label htmlFor="duties">Job Duties & Responsibilities</label>
+                                <textarea
+                                    id="duties"
+                                    name="duties"
+                                    value={formData.duties}
+                                    onChange={handleInputChange}
+                                    placeholder="Describe your duties and responsibilities"
+                                    rows="3"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Section G: Language Proficiency */}
+                    <div className="form-section">
+                        <h3 className="section-title">Language Proficiency</h3>
+                        <div className="form-grid">
+                            <div className="form-group full-width">
+                                <label htmlFor="languages">Languages Spoken</label>
+                                <input
+                                    type="text"
+                                    id="languages"
+                                    name="languages"
+                                    value={formData.languages}
+                                    onChange={handleInputChange}
+                                    placeholder="e.g., English (Fluent), Arabic (Basic)"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Section H: Document Uploads */}
+                    <div className="form-section">
+                        <h3 className="section-title">Document Uploads</h3>
+                        <div className="form-grid">
+                            <div className="form-group">
+                                <label htmlFor="id_upload">ID/Passport Copy</label>
+                                <input
+                                    type="file"
+                                    id="id_upload"
+                                    name="id_upload"
+                                    accept="image/*,.pdf"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="academic_upload">Academic Certificates</label>
+                                <input
+                                    type="file"
+                                    id="academic_upload"
+                                    name="academic_upload"
+                                    accept="image/*,.pdf"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="photo_upload">Passport Photo</label>
+                                <input
+                                    type="file"
+                                    id="photo_upload"
+                                    name="photo_upload"
+                                    accept="image/*"
+                                />
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="other_upload">Other Documents</label>
+                                <input
+                                    type="file"
+                                    id="other_upload"
+                                    name="other_upload"
+                                    accept="image/*,.pdf"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Section I: Declaration */}
+                    <div className="form-section">
+                        <h3 className="section-title">Declaration</h3>
+                        <div className="form-grid">
+                            <div className="form-group full-width">
+                                <label className={`checkbox-label ${errors.declaration ? 'error' : ''}`}>
+                                    <input
+                                        type="checkbox"
+                                        name="declaration"
+                                        checked={formData.declaration}
+                                        onChange={handleInputChange}
+                                    />
+                                    <span>I hereby declare that all the information provided above is true and accurate to the best of my knowledge. *</span>
+                                </label>
+                                {errors.declaration && <span className="error-message">{errors.declaration}</span>}
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="signature">Signature (Full Name) *</label>
+                                <input
+                                    type="text"
+                                    id="signature"
+                                    name="signature"
+                                    value={formData.signature}
+                                    onChange={handleInputChange}
+                                    className={errors.signature ? 'error' : ''}
+                                    placeholder="Type your full name as signature"
+                                />
+                                {errors.signature && <span className="error-message">{errors.signature}</span>}
+                            </div>
+
+                            <div className="form-group">
+                                <label htmlFor="declaration_date">Date *</label>
+                                <input
+                                    type="date"
+                                    id="declaration_date"
+                                    name="declaration_date"
+                                    value={formData.declaration_date}
+                                    onChange={handleInputChange}
+                                    className={errors.declaration_date ? 'error' : ''}
+                                />
+                                {errors.declaration_date && <span className="error-message">{errors.declaration_date}</span>}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Form Footer */}
                     <div className="form-footer">
-                        <button
-                            type="button"
-                            onClick={() => window.history.back()}
-                            className="cancel-btn"
-                        >
+                        <button type="button" className="cancel-btn" onClick={() => window.history.back()}>
                             Cancel
                         </button>
-                        <button
-                            type="submit"
-                            className="submit-btn"
-                            disabled={isSubmitting}
-                        >
-                            {isSubmitting ? (
-                                <>
-                                    <svg className="spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-                                    </svg>
-                                    Submitting...
-                                </>
-                            ) : (
-                                <>
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                                        <polyline points="22 4 12 14.01 9 11.01" />
-                                    </svg>
-                                    Submit Application
-                                </>
-                            )}
+                        <button type="submit" className="submit-btn" disabled={isSubmitting}>
+                            {isSubmitting ? 'Submitting...' : 'Submit Application'}
                         </button>
                     </div>
                 </form>
             </div>
-
             <style jsx>{`
-                * {
-                    box-sizing: border-box;
-                }
-
-                .application-page {
-                    min-height: 100vh;
-                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                    padding: 20px;
-                }
-
-                .page-container {
-                    max-width: 700px;
-                    margin: 0 auto;
-                    background: white;
-                    border-radius: 20px;
-                    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-                    overflow: hidden;
-                }
-
-                .page-header {
-                    background: linear-gradient(135deg, #1375ba 0%, #0f5f99 100%);
-                    color: white;
-                    padding: 40px 32px;
-                    text-align: center;
-                }
-
-                .page-header h1 {
-                    margin: 0 0 8px 0;
-                    font-size: 32px;
-                    font-weight: 700;
-                }
-
-                .page-header p {
-                    margin: 0;
-                    opacity: 0.95;
-                    font-size: 16px;
-                }
-
-                .application-form {
-                    padding: 40px 32px;
-                }
-
-                .form-section {
-                    margin-bottom: 40px;
-                }
-
-                .section-title {
-                    color: #1f2937;
-                    font-size: 20px;
-                    font-weight: 600;
-                    margin: 0 0 8px 0;
-                }
-
-                .section-description {
-                    color: #6b7280;
-                    font-size: 14px;
-                    margin-bottom: 20px;
-                    line-height: 1.5;
-                }
-
-                /* Photo Section */
-                .photo-section {
-                    margin-top: 20px;
-                }
-
-                .photo-placeholder {
-                    background: #f9fafb;
-                    border: 3px dashed #d1d5db;
-                    border-radius: 16px;
-                    padding: 60px 40px;
-                    text-align: center;
-                    transition: all 0.3s;
-                }
-
-                .photo-placeholder:hover {
-                    border-color: #1375ba;
-                    background: #f0f9ff;
-                }
-
-                .placeholder-icon {
-                    color: #9ca3af;
-                    margin-bottom: 20px;
-                    display: flex;
-                    justify-content: center;
-                }
-
-                .photo-placeholder p {
-                    color: #6b7280;
-                    margin: 0 0 24px 0;
-                    font-size: 15px;
-                }
-
-                .capture-btn {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 10px;
-                    padding: 14px 32px;
-                    background: linear-gradient(135deg, #1375ba 0%, #0f5f99 100%);
-                    color: white;
-                    border: none;
-                    border-radius: 10px;
-                    font-weight: 600;
-                    font-size: 15px;
-                    cursor: pointer;
-                    transition: all 0.3s;
-                }
-
-                .capture-btn:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 8px 20px rgba(19, 117, 186, 0.4);
-                }
-
-                .photo-preview {
-                    position: relative;
-                    border-radius: 16px;
-                    overflow: hidden;
-                    border: 3px solid #10b981;
-                    background: black;
-                }
-
-                .photo-preview img {
-                    width: 100%;
-                    height: 400px;
-                    object-fit: cover;
-                    display: block;
-                }
-
-                .photo-overlay {
-                    position: absolute;
-                    bottom: 0;
-                    left: 0;
-                    right: 0;
-                    background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
-                    padding: 30px 20px 20px;
-                    opacity: 0;
-                    transition: opacity 0.3s;
-                }
-
-                .photo-preview:hover .photo-overlay {
-                    opacity: 1;
-                }
-
-                .overlay-content {
-                    display: flex;
-                    gap: 12px;
-                    justify-content: center;
-                }
-
-                .overlay-btn {
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    padding: 12px 24px;
-                    border-radius: 8px;
-                    font-weight: 500;
-                    font-size: 14px;
-                    cursor: pointer;
-                    transition: all 0.2s;
-                    border: none;
-                }
-
-                .retake-btn {
-                    background: #1375ba;
-                    color: white;
-                }
-
-                .retake-btn:hover {
-                    background: #0f5f99;
-                    transform: translateY(-2px);
-                }
-
-                .remove-btn {
-                    background: #ef4444;
-                    color: white;
-                }
-
-                .remove-btn:hover {
-                    background: #dc2626;
-                    transform: translateY(-2px);
-                }
-
-                /* Form Grid */
-                .form-grid {
-                    display: grid;
-                    grid-template-columns: repeat(2, 1fr);
-                    gap: 24px;
-                }
-
-                .form-group {
-                    display: flex;
-                    flex-direction: column;
-                }
-
-                .form-group.full-width {
-                    grid-column: 1 / -1;
-                }
-
-                .form-group label {
-                    color: #374151;
-                    font-weight: 600;
-                    margin-bottom: 10px;
-                    font-size: 14px;
-                }
-
-                .form-group input,
-                .form-group select {
-                    padding: 14px 16px;
-                    border: 2px solid #e5e7eb;
-                    border-radius: 10px;
-                    font-size: 15px;
-                    transition: all 0.2s;
-                    font-family: inherit;
-                    background: white;
-                }
-
-                .form-group input:focus,
-                .form-group select:focus {
-                    outline: none;
-                    border-color: #1375ba;
-                    box-shadow: 0 0 0 4px rgba(19, 117, 186, 0.1);
-                }
-
-                .form-group input.error,
-                .form-group select.error {
-                    border-color: #ef4444;
-                }
-
-                .form-group input.error:focus,
-                .form-group select.error:focus {
-                    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
-                }
-
-                .error-message {
-                    color: #ef4444;
-                    font-size: 13px;
-                    margin-top: 6px;
-                    font-weight: 500;
-                }
-
-                /* Form Footer */
-                .form-footer {
-                    display: flex;
-                    gap: 16px;
-                    margin-top: 40px;
-                    padding-top: 32px;
-                    border-top: 2px solid #f3f4f6;
-                }
-
-                .cancel-btn,
-                .submit-btn {
-                    flex: 1;
-                    padding: 16px 32px;
-                    border-radius: 10px;
-                    font-weight: 600;
-                    font-size: 15px;
-                    cursor: pointer;
-                    transition: all 0.3s;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    gap: 10px;
-                    border: none;
-                }
-
-                .cancel-btn {
-                    background: white;
-                    border: 2px solid #d1d5db;
-                    color: #6b7280;
-                }
-
-                .cancel-btn:hover {
-                    background: #f9fafb;
-                    border-color: #9ca3af;
-                    transform: translateY(-2px);
-                }
-
-                .submit-btn {
-                    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-                    color: white;
-                }
-
-                .submit-btn:hover:not(:disabled) {
-                    transform: translateY(-2px);
-                    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
-                }
-
-                .submit-btn:disabled {
-                    opacity: 0.7;
-                    cursor: not-allowed;
-                    transform: none;
-                }
-
-                .spinner {
-                    animation: spin 1s linear infinite;
-                }
-
-                @keyframes spin {
-                    from {
-                        transform: rotate(0deg);
-                    }
-                    to {
-                        transform: rotate(360deg);
-                    }
-                }
-
-                /* Success Modal */
-                .success-modal {
-                    position: fixed;
-                    top: 0;
-                    left: 0;
-                    right: 0;
-                    bottom: 0;
-                    z-index: 1000;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    padding: 20px;
-                }
-
-                .success-overlay {
-                    position: absolute;
-                    top: 0;
-                    left: 0;
-                    right: 0;
-                    bottom: 0;
-                    background: rgba(0, 0, 0, 0.8);
-                    backdrop-filter: blur(4px);
-                }
-
-                .success-content {
-                    position: relative;
-                    background: white;
-                    padding: 50px 40px;
-                    border-radius: 20px;
-                    text-align: center;
-                    max-width: 450px;
-                    width: 100%;
-                    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
-                    animation: slideUp 0.4s ease-out;
-                }
-
-                @keyframes slideUp {
-                    from {
-                        opacity: 0;
-                        transform: translateY(30px);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
-                }
-
-                .success-icon {
-                    color: #10b981;
-                    margin-bottom: 24px;
-                    animation: scaleIn 0.5s ease-out 0.2s backwards;
-                }
-
-                @keyframes scaleIn {
-                    from {
-                        transform: scale(0);
-                    }
-                    to {
-                        transform: scale(1);
-                    }
-                }
-
-                .success-content h3 {
-                    color: #1f2937;
-                    margin: 0 0 16px 0;
-                    font-size: 26px;
-                    font-weight: 700;
-                }
-
-                .success-content p {
-                    color: #6b7280;
-                    margin: 0 0 32px 0;
-                    line-height: 1.6;
-                    font-size: 15px;
-                }
-
-                .success-btn {
-                    padding: 16px 48px;
-                    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-                    color: white;
-                    border: none;
-                    border-radius: 10px;
-                    font-weight: 600;
-                    font-size: 16px;
-                    cursor: pointer;
-                    transition: all 0.3s;
-                }
-
-                .success-btn:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
-                }
-
-                /* Responsive Design */
-                @media (max-width: 768px) {
-                    .application-page {
-                        padding: 10px;
-                    }
-
-                    .page-header {
-                        padding: 30px 24px;
-                    }
-
-                    .page-header h1 {
-                        font-size: 26px;
-                    }
-
-                    .application-form {
-                        padding: 30px 24px;
-                    }
-
-                    .form-grid {
-                        grid-template-columns: 1fr;
-                    }
-
-                    .form-footer {
-                        flex-direction: column;
-                    }
-
-                    .photo-preview img {
-                        height: 300px;
-                    }
-
-                    .photo-placeholder {
-                        padding: 40px 24px;
-                    }
-
-                    .success-content {
-                        padding: 40px 30px;
-                    }
-
-                    .success-content h3 {
-                        font-size: 22px;
-                    }
-                }
-
-                @media (max-width: 480px) {
-                    .page-header h1 {
-                        font-size: 22px;
-                    }
-
-                    .page-header p {
-                        font-size: 14px;
-                    }
-
-                    .application-form {
-                        padding: 24px 20px;
-                    }
-
-                    .section-title {
-                        font-size: 18px;
-                    }
-
-                    .photo-preview img {
-                        height: 250px;
-                    }
-                }
-            `}</style>
+        :root {
+          --primary: #1375BA;
+          --primary-light: #1375BA20;
+        }
+
+
+        .application-form {
+          display: flex;
+          flex-direction: column;
+          height: 100%;
+        }
+
+        .form-body {
+          overflow-y: auto;
+          flex: 1;
+          padding: 32px;
+          max-height: calc(90vh - 160px);
+        }
+
+        .form-section {
+          margin-bottom: 32px;
+        }
+
+        .section-title {
+          color: var(--primary);
+          font-size: 18px;
+          font-weight: 600;
+          margin-bottom: 20px;
+          padding-bottom: 8px;
+          border-bottom: 2px solid #e5e7eb;
+        }
+
+        .form-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+          gap: 20px;
+        }
+
+        .form-group {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .form-group.full-width {
+          grid-column: 1 / -1;
+        }
+
+        .form-group label {
+          font-weight: 500;
+          color: #374151;
+          margin-bottom: 6px;
+          font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+          padding: 12px 16px;
+          border: 2px solid #e5e7eb;
+          border-radius: 8px;
+          font-size: 14px;
+          transition: border-color 0.2s, box-shadow 0.2s;
+          background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+          outline: none;
+          border-color: var(--primary);
+          box-shadow: 0 0 0 3px rgba(19, 117, 186, 0.1);
+        }
+
+        .form-group input.error,
+        .form-group select.error,
+        .form-group textarea.error {
+          border-color: #dc2626;
+          box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        .form-group input[type="file"] {
+          padding: 8px;
+          border: 2px dashed #d1d5db;
+          background: #f9fafb;
+        }
+
+        .form-group input[type="file"]:focus {
+          border-color: var(--primary);
+        }
+
+        .checkbox-label {
+          display: flex;
+          align-items: flex-start;
+          cursor: pointer;
+          font-size: 14px;
+          line-height: 1.5;
+          gap: 12px;
+        }
+
+        .checkbox-label.error {
+          color: #dc2626;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+          width: 18px;
+          height: 18px;
+          margin: 0;
+          cursor: pointer;
+        }
+
+        .error-message {
+          color: #dc2626;
+          font-size: 12px;
+          margin-top: 4px;
+          display: block;
+        }
+
+        .form-footer {
+          display: flex;
+          justify-content: flex-end;
+          gap: 16px;
+          padding: 24px 32px;
+          border-top: 1px solid #e5e7eb;
+          background: #f9fafb;
+          flex-shrink: 0;
+        }
+
+        .cancel-btn {
+          padding: 12px 24px;
+          border: 2px solid #d1d5db;
+          background: white;
+          color: #6b7280;
+          border-radius: 8px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+
+        .cancel-btn:hover {
+          background: #f3f4f6;
+          border-color: #9ca3af;
+        }
+
+        .submit-btn {
+          padding: 12px 24px;
+          background: linear-gradient(135deg, var(--primary) 0%, #0f5f99 100%);
+          color: white;
+          border: none;
+          border-radius: 8px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.2s;
+          min-width: 140px;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(19, 117, 186, 0.4);
+        }
+
+        .submit-btn:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        /* Success Modal */
+        .success-modal {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          background: rgba(0, 0, 0, 0.8);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 9999;
+          backdrop-filter: blur(4px);
+        }
+
+        .success-content {
+          background: white;
+          padding: 48px;
+          border-radius: 16px;
+          text-align: center;
+          max-width: 400px;
+          box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        .success-icon {
+          color: #10b981;
+          margin-bottom: 24px;
+        }
+
+        .success-content h3 {
+          color: var(--primary);
+          margin-bottom: 16px;
+          font-size: 20px;
+        }
+
+        .success-content p {
+          color: #6b7280;
+          margin-bottom: 32px;
+          line-height: 1.6;
+        }
+
+        .success-btn {
+          padding: 12px 32px;
+          background: linear-gradient(135deg, var(--primary) 0%, #0f5f99 100%);
+          color: white;
+          border: none;
+          border-radius: 8px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+
+        .success-btn:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(19, 117, 186, 0.4);
+        }
+
+        @media (max-width: 768px) {
+          .modal-overlay {
+            padding: 10px;
+            align-items: flex-start;
+          }
+
+          .modal-container {
+            min-height: auto;
+            padding: 10px 0;
+          }
+
+          .modal-content {
+            max-height: calc(100vh - 20px);
+          }
+
+          .form-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .form-body {
+            padding: 20px;
+            max-height: calc(100vh - 180px);
+          }
+
+          .modal-header {
+            padding: 20px;
+          }
+
+          .modal-header h2 {
+            font-size: 20px;
+          }
+
+          .form-footer {
+            padding: 20px;
+            gap: 12px;
+          }
+
+          .cancel-btn,
+          .submit-btn {
+            width: 100%;
+            justify-content: center;
+          }
+
+          .success-content {
+            padding: 32px 24px;
+            margin: 20px;
+          }
+
+          .success-content h3 {
+            font-size: 18px;
+          }
+
+          .success-content p {
+            font-size: 14px;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .modal-overlay {
+            padding: 5px;
+          }
+
+          .modal-container {
+            padding: 5px 0;
+          }
+
+          .modal-content {
+            max-height: calc(100vh - 10px);
+            border-radius: 12px;
+          }
+
+          .form-body {
+            padding: 15px;
+            max-height: calc(100vh - 140px);
+          }
+
+          .modal-header {
+            padding: 15px;
+          }
+
+          .modal-header h2 {
+            font-size: 18px;
+          }
+
+          .form-footer {
+            padding: 15px;
+          }
+
+          .section-title {
+            font-size: 16px;
+          }
+
+          .form-grid {
+            gap: 15px;
+          }
+
+          .form-group input,
+          .form-group select,
+          .form-group textarea {
+            padding: 10px 12px;
+            font-size: 14px;
+          }
+
+          .form-group label {
+            font-size: 13px;
+          }
+
+          .error-message {
+            font-size: 11px;
+          }
+          }
+      `}</style>
         </div>
     );
 };

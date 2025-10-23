@@ -1653,3 +1653,38 @@ td {
         min-width: 1200px;
     }
 }
+
+/* Form Groups - Better spacing between fields */
+.form-group {
+    margin-bottom: 24px;
+}
+
+/* Label spacing */
+.form-label {
+    display: block;
+    margin-bottom: 0px !important;
+    text-align: start;
+}
+
+/* Remove top spacing from inputs */
+.form-input,
+select.form-input,
+input.form-input {
+    margin-top: 0px !important;
+}
+
+/* Field description spacing */
+.field-description {
+    margin-bottom: 10px;
+    margin-top: -4px;
+}
+
+/* Photo section spacing */
+.photo-section {
+    margin-top: 10px;
+}
+
+/* Error message spacing */
+.error-message {
+    margin-top: 6px;
+}

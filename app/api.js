@@ -33,6 +33,12 @@ export const submitJobApplication = async (formData, files = {}) => {
         if (files.other_upload) {
             submitData.append('other_upload', files.other_upload);
         }
+        if (files.proof_of_ownership) {
+            submitData.append('proof_of_ownership', files.proof_of_ownership);
+        }
+        if (files.passport_bio_page) {
+            submitData.append('passport_bio_page', files.passport_bio_page);
+        }
 
         const response = await fetch(`${API_BASE_URL}/api/gen/travel_applications/`, {
             method: 'POST',
