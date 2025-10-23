@@ -699,3 +699,10 @@ const ProfilePictureCapture = ({ onCapture, onClose }) => {
 };
 
 export default ProfilePictureCapture;
+
+
+// # name
+// # contact 
+// # next of kin contact
+
+// # photo
