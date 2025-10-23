@@ -1,0 +1,149 @@
+:root {
+    --background: #ffffff;
+    --foreground: #ffffff;
+    --primary: #1375BA;
+    /* --secondary-light: #6f7d1d81; */
+}
+
+th {
+    font-size: 17px !important;
+}
+
+td {
+    font-size: 16px !important;
+    text-align: start;
+}
+
+.themeBg {
+    background-color: var(--primary);
+}
+
+.hero-section {
+    background-color: var(--primary);
+    height: 100vh;
+}
+
+.cFlex {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.cFlex2 {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+}
+
+.cFlex3 {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+}
+
+.themeBtn {
+    background-color: white;
+    border-radius: 20px;
+    padding: 10px 40px;
+    font-size: 25px;
+    border: none;
+}
+
+
+/* Loading & Error States */
+.loading-container,
+.error-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 50vh;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.loading-container2,
+.error-container2 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 20px;
+    text-align: center;
+}
+
+.spinner {
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    border-radius: 50%;
+    border-top: 4px solid var(--primary);
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+
+.search-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    font-size: 20px;
+}
+
+.eventManageLinks {
+    background-color: white;
+    border-radius: 10px;
+    color: black;
+    cursor: pointer;
+    transition: 0.5s;
+    border: none;
+
+    .icon {
+        color: black;
+    }
+}
+
+
+.eventManageLinks:hover {
+    transition: 0.5s;
+    background-color: var(--themeBg) !important;
+    border: 1px solid white;
+    border-radius: 10px;
+    /* color: white; */
+    cursor: pointer;
+
+    /* .icon {
+    color: white;
+  } */
+}
+
+.eventManageLinksActive {
+    transition: 0.5s;
+    background-color: var(--themeBg);
+    border: 1px solid white;
+    border-radius: 10px;
+    color: black;
+    cursor: pointer;
+
+    .icon {
+        color: white;
+    }
+}
+
+.form-footer {
+    /* background-color: red !important; */
+    /* min-height: 100px; */
+}

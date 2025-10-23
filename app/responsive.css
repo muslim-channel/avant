@@ -1,0 +1,941 @@
+/* responsive.css - Responsive typography utilities */
+
+/* 
+ * Breakpoints follow Bootstrap 5 convention:
+ * - xs: 0px (default)
+ * - sm: 576px
+ * - md: 768px
+ * - lg: 992px
+ * - xl: 1200px
+ * - xxl: 1400px
+ */
+
+/* Font sizes
+ * ------------------------------
+ * text-xs: 0.75rem (12px)
+ * text-sm: 0.875rem (14px)
+ * text-base: 1rem (16px)
+ * text-lg: 1.125rem (18px)
+ * text-xl: 1.25rem (20px)
+ * text-2xl: 1.5rem (24px)
+ * text-3xl: 1.75rem (28px)
+ * text-4xl: 2rem (32px)
+ * text-5xl: 2.5rem (40px)
+ * text-6xl: 3rem (48px)
+ */
+
+/* Default (xs) font sizes */
+.text-xs {
+    font-size: 0.75rem !important;
+}
+
+.text-sm {
+    font-size: 0.875rem !important;
+}
+
+.text-base {
+    font-size: 1rem !important;
+}
+
+.text-lg {
+    font-size: 1.125rem !important;
+}
+
+.text-xl {
+    font-size: 1.25rem !important;
+}
+
+.text-2xl {
+    font-size: 1.5rem !important;
+}
+
+.text-3xl {
+    font-size: 1.75rem !important;
+}
+
+.text-4xl {
+    font-size: 2rem !important;
+}
+
+.text-5xl {
+    font-size: 2.5rem !important;
+}
+
+.text-6xl {
+    font-size: 3rem !important;
+}
+
+
+/* Small (sm) screen font sizes (576px and up) */
+@media (min-width: 576px) {
+    .text-sm-xs {
+        font-size: 0.75rem !important;
+    }
+
+    .text-sm-sm {
+        font-size: 0.875rem !important;
+    }
+
+    .text-sm-base {
+        font-size: 1rem !important;
+    }
+
+    .text-sm-lg {
+        font-size: 1.125rem !important;
+    }
+
+    .text-sm-xl {
+        font-size: 1.25rem !important;
+    }
+
+    .text-sm-2xl {
+        font-size: 1.5rem !important;
+    }
+
+    .text-sm-3xl {
+        font-size: 1.75rem !important;
+    }
+
+    .text-sm-4xl {
+        font-size: 2rem !important;
+    }
+
+    .text-sm-5xl {
+        font-size: 2.5rem !important;
+    }
+
+    .text-sm-6xl {
+        font-size: 3rem !important;
+    }
+}
+
+/* Medium (md) screen font sizes (768px and up) */
+@media (min-width: 768px) {
+    .text-md-xs {
+        font-size: 0.75rem !important;
+    }
+
+    .text-md-sm {
+        font-size: 0.875rem !important;
+    }
+
+    .text-md-base {
+        font-size: 1rem !important;
+    }
+
+    .text-md-lg {
+        font-size: 1.125rem !important;
+    }
+
+    .text-md-xl {
+        font-size: 1.25rem !important;
+    }
+
+    .text-md-2xl {
+        font-size: 1.5rem !important;
+    }
+
+    .text-md-3xl {
+        font-size: 1.75rem !important;
+    }
+
+    .text-md-4xl {
+        font-size: 2rem !important;
+    }
+
+    .text-md-5xl {
+        font-size: 2.5rem !important;
+    }
+
+    .text-md-6xl {
+        font-size: 3rem !important;
+    }
+}
+
+/* Large (lg) screen font sizes (992px and up) */
+@media (min-width: 992px) {
+    .text-lg-xs {
+        font-size: 0.75rem !important;
+    }
+
+    .text-lg-sm {
+        font-size: 0.875rem !important;
+    }
+
+    .text-lg-base {
+        font-size: 1rem !important;
+    }
+
+    .text-lg-lg {
+        font-size: 1.125rem !important;
+    }
+
+    .text-lg-xl {
+        font-size: 1.25rem !important;
+    }
+
+    .text-lg-2xl {
+        font-size: 1.5rem !important;
+    }
+
+    .text-lg-3xl {
+        font-size: 1.75rem !important;
+    }
+
+    .text-lg-4xl {
+        font-size: 2rem !important;
+    }
+
+    .text-lg-5xl {
+        font-size: 2.5rem !important;
+    }
+
+    .text-lg-6xl {
+        font-size: 3rem !important;
+    }
+}
+
+/* Extra large (xl) screen font sizes (1200px and up) */
+@media (min-width: 1200px) {
+    .text-xl-xs {
+        font-size: 0.75rem !important;
+    }
+
+    .text-xl-sm {
+        font-size: 0.875rem !important;
+    }
+
+    .text-xl-base {
+        font-size: 1rem !important;
+    }
+
+    .text-xl-lg {
+        font-size: 1.125rem !important;
+    }
+
+    .text-xl-xl {
+        font-size: 1.25rem !important;
+    }
+
+    .text-xl-2xl {
+        font-size: 1.5rem !important;
+    }
+
+    .text-xl-3xl {
+        font-size: 1.75rem !important;
+    }
+
+    .text-xl-4xl {
+        font-size: 2rem !important;
+    }
+
+    .text-xl-5xl {
+        font-size: 2.5rem !important;
+    }
+
+    .text-xl-6xl {
+        font-size: 3rem !important;
+    }
+}
+
+/* Extra extra large (xxl) screen font sizes (1400px and up) */
+@media (min-width: 1400px) {
+    .text-xxl-xs {
+        font-size: 0.75rem !important;
+    }
+
+    .text-xxl-sm {
+        font-size: 0.875rem !important;
+    }
+
+    .text-xxl-base {
+        font-size: 1rem !important;
+    }
+
+    .text-xxl-lg {
+        font-size: 1.125rem !important;
+    }
+
+    .text-xxl-xl {
+        font-size: 1.25rem !important;
+    }
+
+    .text-xxl-2xl {
+        font-size: 1.5rem !important;
+    }
+
+    .text-xxl-3xl {
+        font-size: 1.75rem !important;
+    }
+
+    .text-xxl-4xl {
+        font-size: 2rem !important;
+    }
+
+    .text-xxl-5xl {
+        font-size: 2.5rem !important;
+    }
+
+    .text-xxl-6xl {
+        font-size: 3rem !important;
+    }
+}
+
+/* Line heights */
+.leading-none {
+    line-height: 1 !important;
+}
+
+.leading-tight {
+    line-height: 1.25 !important;
+}
+
+.leading-snug {
+    line-height: 1.375 !important;
+}
+
+.leading-normal {
+    line-height: 1.5 !important;
+}
+
+.leading-relaxed {
+    line-height: 1.625 !important;
+}
+
+.leading-loose {
+    line-height: 2 !important;
+}
+
+/* Font weights */
+.font-light {
+    font-weight: 300 !important;
+}
+
+.font-normal {
+    font-weight: 400 !important;
+}
+
+.font-medium {
+    font-weight: 500 !important;
+}
+
+.font-semibold {
+    font-weight: 600 !important;
+}
+
+.font-bold {
+    font-weight: 700 !important;
+}
+
+/* Text transforms */
+.text-lowercase {
+    text-transform: lowercase !important;
+}
+
+.text-uppercase {
+    text-transform: uppercase !important;
+}
+
+.text-capitalize {
+    text-transform: capitalize !important;
+}
+
+/* Letter spacing */
+.tracking-tighter {
+    letter-spacing: -0.05em !important;
+}
+
+.tracking-tight {
+    letter-spacing: -0.025em !important;
+}
+
+.tracking-normal {
+    letter-spacing: 0 !important;
+}
+
+.tracking-wide {
+    letter-spacing: 0.025em !important;
+}
+
+.tracking-wider {
+    letter-spacing: 0.05em !important;
+}
+
+.tracking-widest {
+    letter-spacing: 0.1em !important;
+}
+
+.logo-container {
+    background-color: white;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+}
+
+
+.logo-container img {
+    width: 100%;
+}
+
+.hero-logo {
+    height: 70vh;
+}
+
+
+
+/* Extra Small devices (phones, less than 576px) */
+@media (max-width: 575.98px) {
+    .hero-logo {
+        height: 20vh;
+    }
+
+    .logo-container {
+        width: 50px;
+        height: 50px;
+    }
+}
+
+/* Small devices (landscape phones, 576px and up) */
+@media (min-width: 576px) and (max-width: 767.98px) {
+    .hero-logo {
+        height: 50vh;
+    }
+
+    .logo-container {
+        width: 70px;
+        height: 70px;
+    }
+
+}
+
+/* Medium devices (tablets, 768px and up) */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .hero-logo {
+        height: 50vh;
+    }
+
+    .logo-container {
+        width: 75px;
+        height: 75px;
+    }
+
+}
+
+/* Large devices (desktops, 992px and up) */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .hero-logo {
+        height: 60vh;
+    }
+
+    .logo-container {
+        width: 80px;
+        height: 80px;
+    }
+
+}
+
+/* Extra large devices (large desktops, 1200px and up) */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .logo-container {
+        width: 60px;
+        height: 60px;
+    }
+
+}
+
+/* XXL devices (larger desktops, 1400px and up) */
+@media (min-width: 1400px) {
+    .logo-container {
+        width: 80px;
+        height: 80px;
+    }
+
+}
+
+
+
+
+/* styles.css */
+.responsive-box {
+    /* Default values that can be overridden inline */
+    --sm-height: 100px;
+    /* Small height */
+    --md-height: 200px;
+    /* Medium height */
+    --lg-height: 300px;
+    /* Large height */
+    --xl-height: 300px;
+    /* Extra large height */
+    --xxl-height: 300px;
+    /* Extra extra large height */
+
+    width: 100%;
+    transition: height 0.3s ease;
+
+    /* Default to xxl height */
+    height: var(--xxl-height);
+}
+
+/* Extra large screens (1400px and up) - default values apply */
+
+/* Large screens (1200px to 1399px) */
+@media only screen and (max-width: 1399px) {
+    .responsive-box {
+        height: var(--xxl-height);
+    }
+}
+
+/* Medium screens (992px to 1199px) */
+@media only screen and (max-width: 1199px) {
+    .responsive-box {
+        height: var(--xl-height);
+    }
+}
+
+/* Small screens (768px to 991px) */
+@media only screen and (max-width: 991px) {
+    .responsive-box {
+        height: var(--lg-height);
+    }
+}
+
+/* Extra small screens (576px to 767px) */
+@media only screen and (max-width: 767px) {
+    .responsive-box {
+        height: var(--md-height);
+    }
+}
+
+/* Mobile phones (575px and down) */
+@media only screen and (max-width: 575px) {
+    .responsive-box {
+        height: var(--sm-height);
+    }
+}
+
+/* Extra small mobile devices */
+@media only screen and (max-width: 375px) {
+    .responsive-box {
+        /* Can scale down the sm-height if needed */
+        height: var(--sm-height);
+    }
+}
+
+/* Ultra wide screens */
+@media only screen and (min-width: 1921px) {
+    .responsive-box {
+        /* Can scale up the xxl-height if needed */
+        height: var(--xxl-height);
+    }
+}
+
+/* Enhanced typography system */
+
+/* Display headings - for very large, impactful headings */
+.display-1 {
+    font-size: 180px;
+    line-height: 1.1;
+    font-weight: 700;
+}
+
+.display-2 {
+    font-size: 150px;
+    line-height: 1.1;
+    font-weight: 700;
+}
+
+.display-3 {
+    font-size: 120px;
+    line-height: 1.1;
+    font-weight: 700;
+}
+
+
+.display-4 {
+    font-size: 90px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.display-5_5 {
+    font-size: 90px;
+    line-height: 1.1;
+    font-weight: 700;
+}
+
+
+.display-5 {
+    font-size: 72px;
+    line-height: 1.2;
+    font-weight: 600;
+}
+
+.display-6 {
+    font-size: 60px;
+    line-height: 1.2;
+    font-weight: 600;
+}
+
+/* Additional heading sizes */
+.title-1 {
+    font-size: 48px;
+    line-height: 1.2;
+    font-weight: 600;
+}
+
+.title-1_5 {
+    font-size: 38px;
+    line-height: 1.3;
+    font-weight: 600;
+}
+
+.title-2 {
+    font-size: 36px;
+    line-height: 1.3;
+    font-weight: 600;
+}
+
+.title-3 {
+    font-size: 28px;
+    line-height: 1.4;
+    font-weight: 500;
+}
+
+.title-4 {
+    font-size: 24px;
+    /* font-weight: 500; */
+}
+
+
+/* Text sizes */
+.text-xl {
+    font-size: 22px;
+    line-height: 1.5;
+}
+
+.text-lg {
+    font-size: 20px;
+    line-height: 1.5;
+}
+
+.text-md {
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.text-base {
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.text-sm {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.text-xs {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Other utility classes */
+.packageTop {
+    margin-top: -200px;
+}
+
+/* Media queries for text elements - scaling down appropriately */
+@media only screen and (max-width: 1399px) {
+    .display-1 {
+        font-size: 160px;
+    }
+
+    .display-2 {
+        font-size: 130px;
+    }
+
+    .display-3 {
+        font-size: 100px;
+    }
+
+    .display-4 {
+        font-size: 80px;
+    }
+
+    .display-5_5 {
+        font-size: 75px;
+    }
+
+    .display-5 {
+        font-size: 64px;
+    }
+
+    .display-6 {
+        font-size: 52px;
+    }
+
+    .packageTop {
+        margin-top: -160px;
+    }
+}
+
+@media only screen and (max-width: 1199px) {
+    .display-1 {
+        font-size: 130px;
+    }
+
+    .display-2 {
+        font-size: 110px;
+    }
+
+    .display-3 {
+        font-size: 90px;
+    }
+
+    .display-4 {
+        font-size: 70px;
+    }
+
+    .display-5_5 {
+        font-size: 65px;
+    }
+
+    .display-5 {
+        font-size: 56px;
+    }
+
+    .display-6 {
+        font-size: 48px;
+    }
+
+    .title-1 {
+        font-size: 40px;
+    }
+
+    .packageTop {
+        margin-top: -140px;
+    }
+}
+
+@media only screen and (max-width: 991px) {
+    .display-1 {
+        font-size: 110px;
+    }
+
+    .display-2 {
+        font-size: 90px;
+    }
+
+    .display-3 {
+        font-size: 76px;
+    }
+
+    .display-4 {
+        font-size: 60px;
+    }
+
+    .display-5_5 {
+        font-size: 55px;
+    }
+
+    .display-5 {
+        font-size: 48px;
+    }
+
+    .display-6 {
+        font-size: 42px;
+    }
+
+    .title-1 {
+        font-size: 36px;
+    }
+
+    .title-2 {
+        font-size: 30px;
+    }
+
+    .packageTop {
+        margin-top: -120px;
+    }
+}
+
+@media only screen and (max-width: 767px) {
+    .display-1 {
+        font-size: 86px;
+    }
+
+    .display-2 {
+        font-size: 72px;
+    }
+
+    .display-3 {
+        font-size: 60px;
+    }
+
+    .display-4 {
+        font-size: 50px;
+    }
+
+    .display-5_5 {
+        font-size: 40px;
+    }
+
+    .display-5 {
+        font-size: 40px;
+    }
+
+    .display-6 {
+        font-size: 36px;
+    }
+
+    .title-1 {
+        font-size: 32px;
+    }
+
+    .title-2 {
+        font-size: 28px;
+    }
+
+    .title-3 {
+        font-size: 24px;
+    }
+
+    .text-xl {
+        font-size: 20px;
+    }
+
+    .packageTop {
+        margin-top: -100px;
+    }
+}
+
+@media only screen and (max-width: 575px) {
+    .display-1 {
+        font-size: 66px;
+    }
+
+    .display-2 {
+        font-size: 58px;
+    }
+
+    .display-3 {
+        font-size: 50px;
+    }
+
+    .display-4 {
+        font-size: 42px;
+    }
+
+    .display-5_5 {
+        font-size: 50px;
+    }
+
+    .display-5 {
+        font-size: 36px;
+    }
+
+    .display-6 {
+        font-size: 32px;
+    }
+
+    .title-1 {
+        font-size: 28px;
+    }
+
+    .title-2 {
+        font-size: 24px;
+    }
+
+    .title-3 {
+        font-size: 20px;
+    }
+
+    .text-xl {
+        font-size: 18px;
+    }
+
+    .text-lg {
+        font-size: 17px;
+    }
+
+    .packageTop {
+        margin-top: -80px;
+    }
+}
+
+@media only screen and (max-width: 375px) {
+    .display-1 {
+        font-size: 54px;
+    }
+
+    .display-2 {
+        font-size: 48px;
+    }
+
+    .display-3 {
+        font-size: 42px;
+    }
+
+    .display-4 {
+        font-size: 36px;
+    }
+
+    .display-5_5 {
+        font-size: 45px;
+    }
+
+    .display-5 {
+        font-size: 32px;
+    }
+
+    .display-6 {
+        font-size: 28px;
+    }
+
+    .title-1 {
+        font-size: 24px;
+    }
+
+    .title-2 {
+        font-size: 22px;
+    }
+
+    .packageTop {
+        margin-top: -60px;
+    }
+}
+
+@media only screen and (min-width: 1921px) {
+    .display-1 {
+        font-size: 200px;
+    }
+
+    .display-2 {
+        font-size: 170px;
+    }
+
+    .display-3 {
+        font-size: 140px;
+    }
+
+    .display-4 {
+        font-size: 110px;
+    }
+
+    .display-5 {
+        font-size: 80px;
+    }
+
+    .display-6 {
+        font-size: 68px;
+    }
+
+    .title-1 {
+        font-size: 56px;
+    }
+
+    .packageTop {
+        margin-top: -240px;
+    }
+}
