@@ -10,7 +10,7 @@ const HomePage = () => {
             <div className="home-page">
                 <HeroSection />
             </div>
-            <div className='row col-11 col-md-10 col-xl-9 col-xxl-7 mx-auto my-5 py-5'>
+            {/* <div className='row col-11 col-md-10 col-xl-9 col-xxl-7 mx-auto my-5 py-5'>
                 <div className='col-11 col-lg-4 text-center'>
                     <div className='text-center text-lg-start col-8 mx-auto'>
                         <h5>Mr. Munanura Wycliffe</h5>
@@ -35,8 +35,8 @@ const HomePage = () => {
             </div>
             <div className='cFlex py-4 my-4' style={{ overflowX: "scroll" }}>
                 <img className='w-auto' height={200} src="/images/partners.png" alt="" />
-            </div>
-            <Footer />
+            </div> */}
+            {/* <Footer /> */}
         </>
     );
 };

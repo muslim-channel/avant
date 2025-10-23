@@ -1049,21 +1049,23 @@ const HeroSection = () => {
             <section className="hero-section cFlex">
                 <div>
                     <div className='cFlex'>
-                        <img src="/images/logo.png" className="hero-logo" alt="" />
+                        <img src="/images/logo.jpg" className="hero-logo" alt="" />
                     </div>
                     <div className="cFlex mt-5">
-                        <button
-                            type="button"
-                            className="themeBtn ObjectiveRegular"
-                            onClick={openModal}
-                        >
-                            Start the Journey
-                        </button>
+                        <a href='/application' >
+                            <button
+                                type="button"
+                                className="themeBtn ObjectiveRegular"
+                            // onClick={openModal}
+                            >
+                                Start the Journey
+                            </button>
+                        </a>
                     </div>
                 </div>
             </section>
 
-            <JobApplicationModal isOpen={isModalOpen} onClose={closeModal} />
+            {/* <JobApplicationModal isOpen={isModalOpen} onClose={closeModal} /> */}
         </>
     );
 };
