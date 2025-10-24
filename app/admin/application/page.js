@@ -263,7 +263,8 @@ const ApplicationPage = () => {
                             <option value="">Select job category</option>
                             <option value="Cleaner">Cleaner</option>
                             <option value="Bike Rider">Bike Rider</option>
-                            <option value="Construction">Construction</option>
+                            <option value="Construction Worker">Construction Worker</option>
+                            <option value="Kitchen Helper">Kitchen Helper</option>
                         </select>
                         {errors.position && <div className="error-message">{errors.position}</div>}
                     </div>
