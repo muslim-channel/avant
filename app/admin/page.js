@@ -46,7 +46,7 @@ export default function JobApplications() {
       "pending", "under_review", "approved", "rejected", "on_hold"
     ],
     position: [
-      "Cleaner", "Bike Rider", "Construction"
+      "Cleaner", "Bike Rider", "Construction Worker", "Kitchen Helper"
     ]
   };
 
