@@ -22,9 +22,9 @@ export default function EventSmallNav(props) {
         <div className="mx-5 w-100 py-2 px-3 d-flex justify-content-between align-items-center cShadowSmall" style={{ backgroundColor: "white", position: "fixed", top: 0, zIndex: 5 }}>
           <div className="cFlex">
             <div style={{ borderRight: "2px solid black" }}>
-              <img className="text-center pe-2" style={{ height: "30px", width: "auto" }} src="https://muslimchanneladmin.info/media/receipts/logoLarge.png"></img>
+              <img className="text-center pe-2" style={{ height: "30px", width: "auto" }} src="/images/logo.jpg"></img>
             </div>
-            <Ctext text="EVENTS" className="ps-2 mt-2 NexaBlack" />
+            <Ctext text="EZVISA" className="ps-2 mt-2 NexaBlack" />
           </div>
           <Icon fontSize={45} onClick={toggleDrawer(true)} className='txtGray' icon="iconamoon:menu-burger-horizontal-bold" />
         </div>
