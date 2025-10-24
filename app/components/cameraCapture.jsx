@@ -195,9 +195,9 @@ const CameraCapture = ({ documentType, onCapture, onClose }) => {
                     ) : capturedImage ? (
                         <div className="preview-view">
                             <img src={capturedImage} alt="Captured document" />
-                            <div className="preview-overlay">
+                            {/* <div className="preview-overlay">
                                 <p>✓ Photo captured successfully</p>
-                            </div>
+                            </div> */}
                         </div>
                     ) : (
                         <>
@@ -209,7 +209,7 @@ const CameraCapture = ({ documentType, onCapture, onClose }) => {
                             />
 
                             {/* Document Frame Guide */}
-                            <div className="document-frame">
+                            {/* <div className="document-frame">
                                 <div className="corner corner-tl"></div>
                                 <div className="corner corner-tr"></div>
                                 <div className="corner corner-bl"></div>
@@ -217,7 +217,7 @@ const CameraCapture = ({ documentType, onCapture, onClose }) => {
                                 <div className="frame-hint">
                                     Place document here
                                 </div>
-                            </div>
+                            </div> */}
 
                             {/* Camera Controls */}
                             <div className="camera-controls">
