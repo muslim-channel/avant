@@ -118,14 +118,36 @@ const CameraCapture = ({ documentType, onCapture, onClose }) => {
             const canvas = canvasRef.current;
             const context = canvas.getContext('2d');
 
-            // Set canvas dimensions to match video
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
+            // Check if mobile
+            const isMobile = window.innerWidth <= 768;
 
-            // Draw the video frame to the canvas
-            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            if (isMobile) {
+                // Calculate crop area matching the frame (85% width)
+                const videoWidth = video.videoWidth;
+                const videoHeight = video.videoHeight;
+                const cropWidthPercent = 0.85;
+                const aspectRatio = 1.586;
 
-            // Convert to base64
+                const cropWidth = videoWidth * cropWidthPercent;
+                const cropHeight = cropWidth / aspectRatio;
+
+                const cropX = (videoWidth - cropWidth) / 2;
+                const cropY = (videoHeight - cropHeight) / 2;
+
+                canvas.width = cropWidth;
+                canvas.height = cropHeight;
+
+                context.drawImage(
+                    video,
+                    cropX, cropY, cropWidth, cropHeight,
+                    0, 0, cropWidth, cropHeight
+                );
+            } else {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            }
+
             const imageData = canvas.toDataURL('image/jpeg', 0.95);
             setCapturedImage(imageData);
         }
@@ -209,7 +231,7 @@ const CameraCapture = ({ documentType, onCapture, onClose }) => {
                             />
 
                             {/* Document Frame Guide */}
-                            {/* <div className="document-frame">
+                            <div className="document-frame">
                                 <div className="corner corner-tl"></div>
                                 <div className="corner corner-tr"></div>
                                 <div className="corner corner-bl"></div>
@@ -217,7 +239,7 @@ const CameraCapture = ({ documentType, onCapture, onClose }) => {
                                 <div className="frame-hint">
                                     Place document here
                                 </div>
-                            </div> */}
+                            </div>
 
                             {/* Camera Controls */}
                             <div className="camera-controls">
