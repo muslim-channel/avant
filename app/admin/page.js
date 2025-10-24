@@ -519,9 +519,6 @@ export default function JobApplications() {
             <Icon icon="mdi:file-document-outline" />
           </div>
           <h3 className="empty-title">No Applications Found</h3>
-          <p className="empty-text">
-            There are no job applications to display at the moment.
-          </p>
         </div>
       ) : (
         <>
