@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { submitJobApplication } from '@/app/api';
 import CameraCapture from '@/app/components/cameraCapture';
+import { AuthContext } from '@/app/context_hooks/AuthContext';
 
 const ApplicationPage = () => {
     const [formData, setFormData] = useState({
@@ -20,6 +21,7 @@ const ApplicationPage = () => {
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
+    const { user, logout } = useContext(AuthContext);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -163,8 +165,12 @@ const ApplicationPage = () => {
                 declaration: true,
                 registra: "ezvisa",
                 signature: formData.full_name,
-                declaration_date: new Date().toISOString().split('T')[0]
+                declaration_date: new Date().toISOString().split('T')[0],
+                admin_added_by: user.id
             };
+
+            console.log("data: ", submissionData)
+            // return
 
             const result = await submitJobApplication(submissionData, files);
 
@@ -198,7 +204,7 @@ const ApplicationPage = () => {
         setPassportBioPage(null);
         setErrors({});
         // Redirect to home
-        window.location.href = '/application';
+        window.location.href = '/admin/application';
     };
 
     return (

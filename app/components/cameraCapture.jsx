@@ -10,7 +10,7 @@ const CameraCapture = ({ documentType, onCapture, onClose }) => {
     const [cameraError, setCameraError] = useState(null);
     const [isFlashOn, setIsFlashOn] = useState(false);
     const [isFrontCamera, setIsFrontCamera] = useState(false);
-    const [showGuide, setShowGuide] = useState(true);
+    const [showGuide, setShowGuide] = useState(false);
 
     const documentGuides = {
         id_front: {

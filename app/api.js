@@ -114,11 +114,11 @@ export const getJobApplications = async (filters = {}) => {
             }
         });
 
-        queryParams.append("registra", "ezvisa")
         const queryString = queryParams.toString();
         const url = `${API_BASE_URL}/api/gen/travel_applications/${queryString ? `?${queryString}` : ''}`;
 
-        console.log("url: ", url)
+        console.log("using url: ", url)
+
 
         const response = await fetch(url, {
             method: 'GET',
@@ -416,6 +416,60 @@ export const validateFile = (file, maxSizeMB = 5, allowedTypes = ['image/jpeg', 
     return { isValid: true, error: null };
 };
 
+
+/**
+ * Get job application statistics (total, pending, approved)
+ * @param {Object} filters - Optional filters for statistics (user_id, status, etc.)
+ * @returns {Promise<Object>} Response from the API
+ */
+export const getJobApplicationStatistics = async (filters = {}) => {
+    try {
+        // Build query parameters
+        const queryParams = new URLSearchParams();
+
+        Object.keys(filters).forEach(key => {
+            if (filters[key] !== null && filters[key] !== undefined && filters[key] !== '') {
+                queryParams.append(key, filters[key]);
+            }
+        });
+
+        const queryString = queryParams.toString();
+        const url = `${API_BASE_URL}/api/gen/travel_applications/statistics/${queryString ? `?${queryString}` : ''}`;
+
+        console.log("Fetching statistics from URL: ", url);
+
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+        });
+
+        const responseData = await response.json();
+
+        console.log("Statistics result: ", responseData);
+
+        if (!response.ok) {
+            throw new Error(responseData.message || `HTTP error! status: ${response.status}`);
+        }
+
+        return {
+            success: true,
+            data: responseData,
+            message: 'Statistics retrieved successfully!'
+        };
+
+    } catch (error) {
+        console.error('Error fetching statistics:', error);
+        return {
+            success: false,
+            error: 'Failed to fetch statistics.',
+            details: error.message
+        };
+    }
+};
+
 // Export default for convenience
 export default {
     submitJobApplication,
@@ -424,7 +478,10 @@ export default {
     updateJobApplicationStatus,
     getJobApplicationStats,
     bulkUpdateJobApplications,
+    getJobApplicationStatistics,
     prepareJobApplicationData,
     extractFormFiles,
     validateFile
 };
+
+

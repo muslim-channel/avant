@@ -8,7 +8,7 @@ import CLoader from "../components/cLoader";
 import Space from "../components/space";
 import * as XLSX from 'xlsx';
 import { startTopLoader } from "@/functions";
-import { getJobApplications, updateJobApplicationStatus, bulkUpdateJobApplications } from "../api";
+import { getJobApplications, updateJobApplicationStatus, bulkUpdateJobApplications, getJobApplicationStatistics } from "../api";
 import { AuthContext } from "../context_hooks/AuthContext";
 import Link from "next/link";
 
@@ -20,12 +20,18 @@ export default function JobApplications() {
   const [hasApplications, setHasApplications] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
-
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [stats, setStats] = useState({
+    totalApplications: 0,
+    pendingApplications: 0,
+    approvedApplications: 0,
+  });
   // Filter states
   const [activeFilters, setActiveFilters] = useState({});
   const [showStatusModal, setShowStatusModal] = useState(false);
   const [showPositionModal, setShowPositionModal] = useState(false);
+  const [exportLoading, setExportLoading] = useState(false);
 
   // Bulk actions
   const [selectedApplications, setSelectedApplications] = useState([]);
@@ -69,9 +75,8 @@ export default function JobApplications() {
 
   // ======================== DATA LOADING ========================
   useEffect(() => {
-    loadApplications();
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    fetchStatistics();
+    loadApplications(1);
   }, []);
 
   const buildFilterParams = () => {
@@ -79,69 +84,124 @@ export default function JobApplications() {
     Object.entries(activeFilters).forEach(([key, value]) => {
       if (value && value !== '') params[key] = value;
     });
+    // Add search term to params if present
+    if (searchTerm && searchTerm.trim() !== '') {
+      params.search = searchTerm.trim();
+    }
     return params;
   };
 
-  const loadApplications = async (page = 1, isLoadMore = false) => {
+  const fetchStatistics = async () => {
+    try {
+      const result = await getJobApplicationStatistics({
+        user_id: user?.id,
+        registra: "ezvisa"
+      });
+
+      if (result.success) {
+        setStats({
+          totalApplications: result.data.total,
+          pendingApplications: result.data.total_pending,
+          approvedApplications: result.data.total_approved
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching statistics:', error);
+    }
+  };
+
+  const loadApplications = async (page = 1) => {
     setLoading(true);
     try {
       const filterParams = buildFilterParams();
       const response = await getJobApplications({
         page: page,
+        registra: "ezvisa",
+        user_id: user.id,
         ...filterParams
       });
 
       if (response.success && response.data.results && response.data.results.length > 0) {
-        if (isLoadMore) {
-          setApplications(prev => [...prev, ...response.data.results]);
-          setFilteredApplications(prev => [...prev, ...response.data.results]);
-        } else {
-          setApplications(response.data.results);
-          setFilteredApplications(response.data.results);
-        }
+        setApplications(response.data.results);
+        setFilteredApplications(response.data.results);
         setCurrentPage(page);
         setHasApplications(true);
-        setHasMore(!!response.data.next);
+
+        // Calculate total pages from the response
+        if (response.data.count) {
+          const itemsPerPage = response.data.results.length;
+          setTotalCount(response.data.count);
+          setTotalPages(Math.ceil(response.data.count / itemsPerPage));
+        }
       } else {
-        setHasMore(false);
-        if (!isLoadMore) setHasApplications(false);
+        if (page === 1) {
+          setHasApplications(false);
+          setApplications([]);
+          setFilteredApplications([]);
+        }
       }
     } catch (error) {
       console.error("Error loading applications:", error);
-      setHasMore(false);
-      if (page === 1) setHasApplications(false);
+      if (page === 1) {
+        setHasApplications(false);
+        setApplications([]);
+        setFilteredApplications([]);
+      }
     } finally {
       setLoading(false);
     }
   };
 
-  const handleScroll = () => {
-    if (window.innerHeight + document.documentElement.scrollTop >= document.documentElement.offsetHeight - 100) {
-      if (hasMore && !loading) {
-        loadApplications(currentPage + 1, true);
+  // ======================== PAGINATION ========================
+  const handlePageChange = (newPage) => {
+    if (newPage >= 1 && newPage <= totalPages && newPage !== currentPage) {
+      loadApplications(newPage);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const getPageNumbers = () => {
+    const pages = [];
+    const maxPagesToShow = 5;
+
+    if (totalPages <= maxPagesToShow) {
+      for (let i = 1; i <= totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      pages.push(1);
+
+      if (currentPage > 3) {
+        pages.push('...');
+      }
+
+      const start = Math.max(2, currentPage - 1);
+      const end = Math.min(totalPages - 1, currentPage + 1);
+
+      for (let i = start; i <= end; i++) {
+        if (!pages.includes(i)) {
+          pages.push(i);
+        }
+      }
+
+      if (currentPage < totalPages - 2) {
+        pages.push('...');
+      }
+
+      if (!pages.includes(totalPages)) {
+        pages.push(totalPages);
       }
     }
+
+    return pages;
   };
 
   // ======================== SEARCH & FILTER ========================
   const handleSearch = (e) => {
-    const term = e.target.value.toLowerCase();
+    const term = e.target.value;
     setSearchTerm(term);
-
-    if (term === '') {
-      setFilteredApplications(applications);
-    } else {
-      const filtered = applications.filter(app => {
-        return (
-          app.full_name?.toLowerCase().includes(term) ||
-          app.phone?.toLowerCase().includes(term) ||
-          app.kin_contact?.toLowerCase().includes(term) ||
-          app.application_number?.toLowerCase().includes(term) ||
-          app.position?.toLowerCase().includes(term)
-        );
-      });
-      setFilteredApplications(filtered);
-    }
+    setCurrentPage(1);
+    loadApplications(1);
   };
 
   const handleFilterChange = (key, value) => {
@@ -150,16 +210,14 @@ export default function JobApplications() {
 
   const applyFilters = () => {
     setCurrentPage(1);
-    setHasMore(true);
-    loadApplications(1, false);
+    loadApplications(1);
     closeAllModals();
   };
 
   const clearAllFilters = () => {
     setActiveFilters({});
     setCurrentPage(1);
-    setHasMore(true);
-    loadApplications(1, false);
+    loadApplications(1);
   };
 
   const closeAllModals = () => {
@@ -260,35 +318,79 @@ export default function JobApplications() {
   };
 
   // ======================== EXPORT ========================
-  const exportToExcel = () => {
-    const exportData = filteredApplications.map((app, index) => ({
-      '#': index + 1,
-      'Application Number': app.application_number || 'N/A',
-      'Full Name': app.full_name || 'N/A',
-      'Position': app.position || 'N/A',
-      'Phone': app.phone || 'N/A',
-      'Next of Kin Contact': app.kin_contact || 'N/A',
-      'Status': formatStatus(app.status),
-      'Applied Date': app.created_at ? new Date(app.created_at).toLocaleDateString() : 'N/A'
-    }));
+  const exportToExcel = async () => {
+    setExportLoading(true);
+    try {
+      // Fetch ALL data without pagination
+      const filterParams = buildFilterParams();
+      const exportParams = {
+        registra: "ezvisa",
+        user_id: user.id,
+        export: "yes",
+        ...filterParams,
+        // Don't include page parameter to get all results
+        // Or you can set a very high page_size if your API supports it
+        // page_size: 10000 // Adjust based on your API's max page size
+      };
 
-    const ws = XLSX.utils.json_to_sheet(exportData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Applications");
+      const response = await getJobApplications(exportParams);
 
-    const colWidths = [
-      { wch: 5 },
-      { wch: 20 },
-      { wch: 25 },
-      { wch: 15 },
-      { wch: 18 },
-      { wch: 18 },
-      { wch: 15 },
-      { wch: 15 }
-    ];
-    ws['!cols'] = colWidths;
+      if (response.success && response.data.results && response.data.results.length > 0) {
+        const dataToExport = response.data.results;
 
-    XLSX.writeFile(wb, `job_applications_${new Date().toISOString().split('T')[0]}.xlsx`);
+        // Format data for Excel
+        const formattedData = dataToExport.map((app, index) => ({
+          'No.': index + 1,
+          'Application Number': app.application_number || 'N/A',
+          'Full Name': app.full_name || 'N/A',
+          'Phone': app.phone || 'N/A',
+          'Email': app.email || 'N/A',
+          'Date of Birth': app.date_of_birth || 'N/A',
+          'Gender': app.gender || 'N/A',
+          'Position': app.position || 'N/A',
+          'Education Level': app.education_level || 'N/A',
+          'Preferred Country': app.preferred_country || 'N/A',
+          'Next of Kin': app.next_of_kin || 'N/A',
+          'Kin Contact': app.kin_contact || 'N/A',
+          'Status': formatStatus(app.status),
+          'Date Applied': app.created_at ? new Date(app.created_at).toLocaleDateString() : 'N/A'
+        }));
+
+        // Create workbook and worksheet
+        const worksheet = XLSX.utils.json_to_sheet(formattedData);
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, 'Job Applications');
+
+        // Auto-size columns
+        const maxWidth = 50;
+        const colWidths = Object.keys(formattedData[0] || {}).map(key => ({
+          wch: Math.min(
+            maxWidth,
+            Math.max(
+              key.length,
+              ...formattedData.map(row => String(row[key] || '').length)
+            )
+          )
+        }));
+        worksheet['!cols'] = colWidths;
+
+        // Generate filename with timestamp
+        const timestamp = new Date().toISOString().split('T')[0];
+        const filename = `job_applications_${timestamp}.xlsx`;
+
+        // Export file
+        XLSX.writeFile(workbook, filename);
+
+        alert(`Successfully exported ${dataToExport.length} applications!`);
+      } else {
+        alert('No data available to export.');
+      }
+    } catch (error) {
+      console.error('Error exporting data:', error);
+      alert('Error exporting data. Please try again.');
+    } finally {
+      setExportLoading(false);
+    }
   };
 
   // ======================== RENDER ========================
@@ -316,7 +418,7 @@ export default function JobApplications() {
               <Icon icon="mdi:file-document-outline" />
             </div>
             <div className="stat-content">
-              <div className="stat-value">{applications.length}</div>
+              <div className="stat-value">{stats.totalApplications}</div>
               <div className="stat-label">Total Applications</div>
             </div>
           </div>
@@ -326,7 +428,7 @@ export default function JobApplications() {
             </div>
             <div className="stat-content">
               <div className="stat-value">
-                {applications.filter(app => app.status === 'pending').length}
+                {stats.pendingApplications}
               </div>
               <div className="stat-label">Pending Review</div>
             </div>
@@ -337,7 +439,7 @@ export default function JobApplications() {
             </div>
             <div className="stat-content">
               <div className="stat-value">
-                {applications.filter(app => app.status === 'approved').length}
+                {stats.approvedApplications}
               </div>
               <div className="stat-label">Approved</div>
             </div>
@@ -405,11 +507,12 @@ export default function JobApplications() {
 
       {/* Applications Table */}
       {loading && applications.length === 0 ? (
-        <table>
-          <tbody>
-            <TableShimmer rows={5} length={4} />
-          </tbody>
-        </table>
+        <div className="table-container">
+          <table className="applications-table">
+            <tbody>
+              <TableShimmer rows={10} length={15} /></tbody>
+          </table>
+        </div>
       ) : !hasApplications ? (
         <div className="empty-state">
           <div className="empty-icon">
@@ -448,10 +551,12 @@ export default function JobApplications() {
               <tbody>
                 {filteredApplications.map((app) => (
                   <tr key={app.id}
+                    className="table-row"
                     style={{ cursor: "pointer" }}
-                    onClick={() => {
-                      startTopLoader();
-                      navigate.push(`/admin/job-applications/detail/${app.id}`);
+                    onClick={(e) => {
+                      if (e.target.type !== 'checkbox' && !e.target.closest('button')) {
+                        navigate.push(`/admin/job-applications/detail/${app.id}`);
+                      }
                     }}
                   >
                     <td>
@@ -509,7 +614,7 @@ export default function JobApplications() {
                         </button>
                         <button
                           className="action-button view"
-                          onClick={() => navigate.push(`/dashboard/applications/${app.id}`)}
+                          onClick={() => navigate.push(`/admin/job-applications/detail/${app.id}`)}
                           title="View Details"
                         >
                           <Icon icon="mdi:eye" />
@@ -522,7 +627,54 @@ export default function JobApplications() {
             </table>
           </div>
 
-          {loading && applications.length > 0 && (
+          {/* Pagination Component */}
+          {totalPages > 1 && (
+            <div className="pagination-container">
+              <div className="pagination-info">
+                Showing page {currentPage} of {totalPages} ({totalCount} total applications)
+              </div>
+
+              <div className="pagination">
+                <button
+                  className="pagination-btn"
+                  onClick={() => handlePageChange(currentPage - 1)}
+                  disabled={currentPage === 1}
+                >
+                  <Icon icon="mdi:chevron-left" />
+                  Previous
+                </button>
+
+                <div className="page-numbers">
+                  {getPageNumbers().map((page, index) => (
+                    page === '...' ? (
+                      <span key={`ellipsis-${index}`} className="pagination-ellipsis">
+                        ...
+                      </span>
+                    ) : (
+                      <button
+                        key={page}
+                        className={`page-number ${currentPage === page ? 'active' : ''}`}
+                        onClick={() => handlePageChange(page)}
+                      >
+                        {page}
+                      </button>
+                    )
+                  ))}
+                </div>
+
+                <button
+                  className="pagination-btn"
+                  onClick={() => handlePageChange(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                >
+                  Next
+                  <Icon icon="mdi:chevron-right" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {loading && (
             <div className="loading-container">
               <CLoader />
             </div>
@@ -668,7 +820,115 @@ export default function JobApplications() {
       )}
 
       <style jsx>{`
-        
+        .pagination-container {
+          margin-top: 30px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 15px;
+          padding: 20px;
+          background: white;
+          border-radius: 8px;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .pagination-info {
+          color: #6b7280;
+          font-size: 14px;
+        }
+
+        .pagination {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .pagination-btn {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          padding: 8px 16px;
+          background: white;
+          border: 1px solid #e5e7eb;
+          border-radius: 6px;
+          color: #374151;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+          background: #f9fafb;
+          border-color: #d1d5db;
+        }
+
+        .pagination-btn:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        .page-numbers {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          margin: 0 10px;
+        }
+
+        .page-number {
+          min-width: 40px;
+          height: 40px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: white;
+          border: 1px solid #e5e7eb;
+          border-radius: 6px;
+          color: #374151;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.2s;
+        }
+
+        .page-number:hover {
+          background: #f9fafb;
+          border-color: #d1d5db;
+        }
+
+        .page-number.active {
+          background: #3b82f6;
+          border-color: #3b82f6;
+          color: white;
+        }
+
+        .pagination-ellipsis {
+          padding: 0 8px;
+          color: #9ca3af;
+          font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+          .pagination {
+            flex-wrap: wrap;
+            justify-content: center;
+          }
+
+          .page-numbers {
+            margin: 0;
+          }
+
+          .page-number {
+            min-width: 35px;
+            height: 35px;
+            font-size: 13px;
+          }
+
+          .pagination-btn {
+            padding: 6px 12px;
+            font-size: 13px;
+          }
+        }
       `}</style>
     </div>
   );

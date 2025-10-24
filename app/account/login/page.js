@@ -55,6 +55,7 @@ function LoginPageMain(props) {
                 {
                     phone_number: userNumber,
                     password: password,
+                    type: "ezvisa",
                     // amount: 200,
                 },
                 {
@@ -103,7 +104,7 @@ function LoginPageMain(props) {
             <div className="bg-light row cFlex w-100 mx-auto py-5" style={{ minHeight: "100vh", height: "auto" }}>
                 <div style={{ borderRadius: "20px" }} className='col-11 col-sm-9 col-md-6 col-lg-5 col-xl-4 col-xxl-3 cShadowSmall bg-white text-start cFlex h-100'>
                     <div className="w-100 px-3 py-5">
-                        <div class="mt-2 d-flex justify-content-center align-items-center">
+                        <div className="mt-2 d-flex justify-content-center align-items-center">
                             <img className="text-cente themeBg px-4 py-3 rounded" style={{ height: "100px" }} src="/images/logo2.png"></img>
                         </div>
                         <div className="w-100 px-3 py-5">
