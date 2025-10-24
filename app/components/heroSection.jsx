@@ -1050,7 +1050,7 @@ const HeroSection = () => {
                 <div>
                     <div className='cFlex'>
                         <div className="bg-white p-3 rounded">
-                            <img src="/images/logo.jpg" className="hero-logo" alt="" />
+                            <img src="/images/logo.jpeg" className="hero-logo" alt="" />
                         </div>
                     </div>
                     <div className="cFlex mt-5">

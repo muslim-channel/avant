@@ -99,7 +99,7 @@ export default function AdminHome({ children }) {
         showSnack('Successfully logged out', 'success');
         setTimeout(() => {
             logout();
-            navigate.replace(`/`);
+            navigate.replace(`/admin`);
         }, 2000);
     };
 
@@ -193,9 +193,7 @@ export default function AdminHome({ children }) {
                         <div style={{ borderRadius: "10px" }} className="mt-2 p-3 d-flex themeBg justify-content-center align-items-center">
                             <div className="cFlex">
                                 <div className="themeBg">
-                                    <div className="bg-white p-2 rounded">
-                                        <img className="text-center" style={{ width: "100px" }} src="/images/logo.jpg"></img>
-                                    </div>
+                                    <img className="text-center" style={{ width: "100px" }} src="/images/logo.jpeg"></img>
                                 </div>
                             </div>
                         </div>
