@@ -105,7 +105,7 @@ function LoginPageMain(props) {
                 <div style={{ borderRadius: "20px" }} className='col-11 col-sm-9 col-md-6 col-lg-5 col-xl-4 col-xxl-3 cShadowSmall bg-white text-start cFlex h-100'>
                     <div className="w-100 px-3 py-5">
                         <div className="mt-2 d-flex justify-content-center align-items-center">
-                            <img className="text-cente themeBg px-4 py-3 rounded" style={{ height: "100px" }} src="/images/logo.jpg"></img>
+                            <img className="text-cente rounded" style={{ height: "100px" }} src="/images/logo.jpeg"></img>
                         </div>
                         <div className="w-100 px-3 py-5">
                             <div className='mb-4'>
