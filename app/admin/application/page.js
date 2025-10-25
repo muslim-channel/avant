@@ -371,7 +371,7 @@ const ApplicationPage = () => {
                             value={formData.age}
                             onChange={handleInputChange}
                             placeholder="Enter your age"
-                            min="21"
+                            min="18"
                             max="100"
                         />
                         {errors.age && <div className="error-message">{errors.age}</div>}
@@ -387,11 +387,21 @@ const ApplicationPage = () => {
                                 <input
                                     type="radio"
                                     name="payment_status"
+                                    value="Will Pay"
+                                    checked={formData.payment_status === 'Will Pay'}
+                                    onChange={handleInputChange}
+                                />
+                                <span>Will Pay</span>
+                            </label>
+                            <label className="radio-label">
+                                <input
+                                    type="radio"
+                                    name="payment_status"
                                     value="Full Amount"
                                     checked={formData.payment_status === 'Full Amount'}
                                     onChange={handleInputChange}
                                 />
-                                <span>Full Amount</span>
+                                <span>Paid Full Amount</span>
                             </label>
                             <label className="radio-label">
                                 <input
