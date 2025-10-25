@@ -11,7 +11,9 @@ const ApplicationPage = () => {
         full_name: '',
         phone: '',
         kin_contact: '',
-        relationship: ''
+        relationship: '',
+        payment_status: '',
+        id_type: ''
     });
 
     const [proofOfOwnership, setProofOfOwnership] = useState(null);
@@ -95,6 +97,14 @@ const ApplicationPage = () => {
 
         if (!formData.relationship || formData.relationship.trim() === '') {
             newErrors.relationship = 'Relationship is required';
+        }
+
+        if (!formData.payment_status || formData.payment_status.trim() === '') {
+            newErrors.payment_status = 'Payment status is required';
+        }
+
+        if (!formData.id_type || formData.id_type.trim() === '') {
+            newErrors.id_type = 'ID type is required';
         }
 
         // Photo validation
@@ -335,6 +345,76 @@ const ApplicationPage = () => {
                             placeholder="Enter relationship to next of kin"
                         />
                         {errors.relationship && <div className="error-message">{errors.relationship}</div>}
+                    </div>
+
+                    {/* Payment Status */}
+                    <div className="form-group" id="payment_status">
+                        <label className="form-label">
+                            Payment Status *
+                        </label>
+                        <div className="radio-group">
+                            <label className="radio-label">
+                                <input
+                                    type="radio"
+                                    name="payment_status"
+                                    value="Will Pay"
+                                    checked={formData.payment_status === 'Will Pay'}
+                                    onChange={handleInputChange}
+                                />
+                                <span>Will Pay</span>
+                            </label>
+                            <label className="radio-label">
+                                <input
+                                    type="radio"
+                                    name="payment_status"
+                                    value="Full Amount"
+                                    checked={formData.payment_status === 'Full Amount'}
+                                    onChange={handleInputChange}
+                                />
+                                <span>Paid Full Amount</span>
+                            </label>
+                            <label className="radio-label">
+                                <input
+                                    type="radio"
+                                    name="payment_status"
+                                    value="Part Payment"
+                                    checked={formData.payment_status === 'Part Payment'}
+                                    onChange={handleInputChange}
+                                />
+                                <span>Part Payment</span>
+                            </label>
+                            <label className="radio-label">
+                                <input
+                                    type="radio"
+                                    name="payment_status"
+                                    value="No Money"
+                                    checked={formData.payment_status === 'No Money'}
+                                    onChange={handleInputChange}
+                                />
+                                <span>No Money</span>
+                            </label>
+                        </div>
+                        {errors.payment_status && <div className="error-message">{errors.payment_status}</div>}
+                    </div>
+
+                    {/* ID Type */}
+                    <div className="form-group" id="id_type">
+                        <label className="form-label">
+                            ID Type *
+                        </label>
+                        <select
+                            id="id_type"
+                            name="id_type"
+                            className={`form-input ${errors.id_type ? 'error' : ''}`}
+                            value={formData.id_type}
+                            onChange={handleInputChange}
+                        >
+                            <option value="">Select ID Type</option>
+                            <option value="No ID">No ID</option>
+                            <option value="National ID">National ID</option>
+                            <option value="Passport">Passport</option>
+                        </select>
+                        {errors.id_type && <div className="error-message">{errors.id_type}</div>}
                     </div>
 
                     {/* Proof of ownership */}
