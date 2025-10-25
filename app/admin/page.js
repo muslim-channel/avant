@@ -413,7 +413,7 @@ export default function JobApplications() {
       {/* Stats and Actions Row */}
       <div className="stats-actions-row">
         <div className="stats-cards">
-          <div className="stat-card">
+          <div className="stat-card2">
             <div className="stat-icon" style={{ background: '#dbeafe', color: '#3b82f6' }}>
               <Icon icon="mdi:file-document-outline" />
             </div>
@@ -422,7 +422,7 @@ export default function JobApplications() {
               <div className="stat-label">Total Applications</div>
             </div>
           </div>
-          <div className="stat-card">
+          <div className="stat-card2">
             <div className="stat-icon" style={{ background: '#fef3c7', color: '#f59e0b' }}>
               <Icon icon="mdi:clock-outline" />
             </div>
@@ -433,7 +433,7 @@ export default function JobApplications() {
               <div className="stat-label">Pending Review</div>
             </div>
           </div>
-          <div className="stat-card">
+          <div className="stat-card2">
             <div className="stat-icon" style={{ background: '#dcfce7', color: '#10b981' }}>
               <Icon icon="mdi:check-circle-outline" />
             </div>
@@ -446,18 +446,6 @@ export default function JobApplications() {
           </div>
         </div>
 
-        {/* <div className="actions-group">
-          {selectedApplications.length > 0 && (
-            <button className="action-btn bulk" onClick={() => setShowBulkModal(true)}>
-              <Icon icon="mdi:checkbox-multiple-marked" />
-              Bulk Action ({selectedApplications.length})
-            </button>
-          )}
-          <button className="action-btn export" onClick={exportToExcel}>
-            <Icon icon="mdi:file-excel" />
-            Export Excel
-          </button>
-        </div> */}
       </div>
 
       <Space height={24} />
@@ -539,10 +527,10 @@ export default function JobApplications() {
                   <th>Position</th>
                   <th>Phone</th>
                   <th>Kin Contact</th>
-                  <th>Photo</th>
+                  {/* <th>Photo</th> */}
                   <th>Status</th>
                   <th>Applied Date</th>
-                  <th>Actions</th>
+                  {/* <th>Actions</th> */}
                 </tr>
               </thead>
               <tbody>
@@ -569,7 +557,7 @@ export default function JobApplications() {
                     <td>{app.position || 'N/A'}</td>
                     <td>{app.phone || 'N/A'}</td>
                     <td>{app.kin_contact || 'N/A'}</td>
-                    <td>
+                    {/* <td>
                       {app.other_upload ? (
                         <a
                           href={app.other_upload}
@@ -583,7 +571,7 @@ export default function JobApplications() {
                       ) : (
                         <span className="no-photo">No photo</span>
                       )}
-                    </td>
+                    </td> */}
                     <td>
                       <span
                         className="status-badge"
@@ -593,7 +581,7 @@ export default function JobApplications() {
                       </span>
                     </td>
                     <td>{app.created_at ? new Date(app.created_at).toLocaleDateString() : 'N/A'}</td>
-                    <td>
+                    {/* <td>
                       <div className="action-buttons">
                         <button
                           className="action-button approve"
@@ -617,7 +605,7 @@ export default function JobApplications() {
                           <Icon icon="mdi:eye" />
                         </button>
                       </div>
-                    </td>
+                    </td> */}
                   </tr>
                 ))}
               </tbody>

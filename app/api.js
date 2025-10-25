@@ -470,6 +470,57 @@ export const getJobApplicationStatistics = async (filters = {}) => {
     }
 };
 
+
+/**
+ * Get general application statistics for entire dataset including:
+ * - ID type breakdown (No ID, National ID, Passport)
+ * - Admin-wise application counts with status breakdown
+ * - Job category distribution (Cleaner, Bike Rider, Construction Worker, Kitchen Helper)
+ * - Payment status distribution (Will Pay, Paid Full Amount, Part Payment, No Money)
+ * 
+ * Note: This endpoint returns statistics for ALL applications (no filters applied)
+ * 
+ * @returns {Promise<Object>} Response from the API
+ */
+export const getGeneralStatistics = async () => {
+    try {
+        const url = `${API_BASE_URL}/api/gen/travel_applications/general-stats/`;
+
+        console.log("Fetching general statistics from URL: ", url);
+
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+            },
+        });
+
+        const responseData = await response.json();
+
+        console.log("General statistics result: ", responseData);
+
+        if (!response.ok) {
+            throw new Error(responseData.message || `HTTP error! status: ${response.status}`);
+        }
+
+        return {
+            success: true,
+            data: responseData,
+            message: 'General statistics retrieved successfully!'
+        };
+
+    } catch (error) {
+        console.error('Error fetching general statistics:', error);
+        return {
+            success: false,
+            error: 'Failed to fetch general statistics.',
+            details: error.message
+        };
+    }
+};
+
+
 // Export default for convenience
 export default {
     submitJobApplication,
@@ -481,7 +532,8 @@ export default {
     getJobApplicationStatistics,
     prepareJobApplicationData,
     extractFormFiles,
-    validateFile
+    validateFile,
+    getGeneralStatistics
 };
 
 

@@ -222,13 +222,13 @@ export default function ApplicantDetail() {
                 <Icon icon="solar:document-text-outline" className="btn-icon" />
                 Add Notes
               </button> */}
-              <button
+              {/* <button
                 className="action-btn primary ObjectiveRegular"
                 onClick={() => setShowStatusModal(true)}
               >
                 <Icon icon="solar:settings-outline" className="btn-icon" />
                 Update Status
-              </button>
+              </button> */}
             </div>
           </div>
         </div>
