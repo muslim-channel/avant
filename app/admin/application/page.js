@@ -13,7 +13,8 @@ const ApplicationPage = () => {
         kin_contact: '',
         relationship: '',
         payment_status: '',
-        id_type: ''
+        id_type: '',
+        age: ''
     });
 
     const [proofOfOwnership, setProofOfOwnership] = useState(null);
@@ -97,6 +98,16 @@ const ApplicationPage = () => {
 
         if (!formData.relationship || formData.relationship.trim() === '') {
             newErrors.relationship = 'Relationship is required';
+        }
+
+        if (!formData.age || formData.age.trim() === '') {
+            newErrors.age = 'Age is required';
+        } else {
+            // Age validation
+            const ageNum = parseInt(formData.age);
+            if (isNaN(ageNum) || ageNum < 18 || ageNum > 100) {
+                newErrors.age = 'Please enter a valid age (18-100)';
+            }
         }
 
         if (!formData.payment_status || formData.payment_status.trim() === '') {
@@ -347,6 +358,25 @@ const ApplicationPage = () => {
                         {errors.relationship && <div className="error-message">{errors.relationship}</div>}
                     </div>
 
+                    {/* Age */}
+                    <div className="form-group" id="age">
+                        <label className="form-label">
+                            Age *
+                        </label>
+                        <input
+                            type="number"
+                            id="age"
+                            name="age"
+                            className={`form-input ${errors.age ? 'error' : ''}`}
+                            value={formData.age}
+                            onChange={handleInputChange}
+                            placeholder="Enter your age"
+                            min="21"
+                            max="100"
+                        />
+                        {errors.age && <div className="error-message">{errors.age}</div>}
+                    </div>
+
                     {/* Payment Status */}
                     <div className="form-group" id="payment_status">
                         <label className="form-label">
@@ -357,21 +387,11 @@ const ApplicationPage = () => {
                                 <input
                                     type="radio"
                                     name="payment_status"
-                                    value="Will Pay"
-                                    checked={formData.payment_status === 'Will Pay'}
-                                    onChange={handleInputChange}
-                                />
-                                <span>Will Pay</span>
-                            </label>
-                            <label className="radio-label">
-                                <input
-                                    type="radio"
-                                    name="payment_status"
                                     value="Full Amount"
                                     checked={formData.payment_status === 'Full Amount'}
                                     onChange={handleInputChange}
                                 />
-                                <span>Paid Full Amount</span>
+                                <span>Full Amount</span>
                             </label>
                             <label className="radio-label">
                                 <input
