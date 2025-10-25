@@ -446,7 +446,7 @@ export default function JobApplications() {
           </div>
         </div>
 
-        <div className="actions-group">
+        {/* <div className="actions-group">
           {selectedApplications.length > 0 && (
             <button className="action-btn bulk" onClick={() => setShowBulkModal(true)}>
               <Icon icon="mdi:checkbox-multiple-marked" />
@@ -457,7 +457,7 @@ export default function JobApplications() {
             <Icon icon="mdi:file-excel" />
             Export Excel
           </button>
-        </div>
+        </div> */}
       </div>
 
       <Space height={24} />
