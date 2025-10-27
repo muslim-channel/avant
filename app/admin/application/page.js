@@ -398,16 +398,6 @@ const ApplicationPage = () => {
                                 <input
                                     type="radio"
                                     name="payment_status"
-                                    value="Full Amount"
-                                    checked={formData.payment_status === 'Full Amount'}
-                                    onChange={handleInputChange}
-                                />
-                                <span>Paid Full Amount</span>
-                            </label>
-                            <label className="radio-label">
-                                <input
-                                    type="radio"
-                                    name="payment_status"
                                     value="Part Payment"
                                     checked={formData.payment_status === 'Part Payment'}
                                     onChange={handleInputChange}
