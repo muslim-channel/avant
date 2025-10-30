@@ -184,7 +184,7 @@ const ApplicationPage = () => {
                 id_number: 'N/A',
                 country: 'Uganda',
                 declaration: true,
-                registra: "ezvisa",
+                registra: "avant",
                 signature: formData.full_name,
                 declaration_date: new Date().toISOString().split('T')[0],
                 admin_added_by: user.id

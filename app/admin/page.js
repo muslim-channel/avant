@@ -95,7 +95,7 @@ export default function JobApplications() {
     try {
       const result = await getJobApplicationStatistics({
         user_id: user?.id,
-        registra: "ezvisa"
+        registra: "avant"
       });
 
       if (result.success) {
@@ -116,7 +116,7 @@ export default function JobApplications() {
       const filterParams = buildFilterParams();
       const response = await getJobApplications({
         page: page,
-        registra: "ezvisa",
+        registra: "avant",
         user_id: user.id,
         ...filterParams
       });

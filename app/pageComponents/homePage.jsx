@@ -1,7 +1,7 @@
 import React from 'react';
-import HeroSection from '../components/heroSection';
 import { getTags } from '@/metaTag';
 import Footer from '../components/footer';
+import HeroSection from '../components/heroSection';
 
 
 const HomePage = () => {

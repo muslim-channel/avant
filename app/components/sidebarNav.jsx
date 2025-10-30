@@ -33,7 +33,7 @@ export default function EventSmallNav(props) {
         <div className="mx-5 w-100 py-2 px-3 d-flex justify-content-between align-items-center cShadowSmall" style={{ backgroundColor: "white", position: "fixed", top: 0, zIndex: 5 }}>
           <div className="cFlex">
             <div >
-              <img className="text-center pe-2" style={{ height: "40px", width: "auto" }} src="/images/logo.jpeg"></img>
+              <img className="text-center pe-2" style={{ height: "40px", width: "auto" }} src="/images/logo.png"></img>
             </div>
             {/* <Ctext text="EZVISA" className="ps-2 mt-2 NexaBlack" /> */}
           </div>

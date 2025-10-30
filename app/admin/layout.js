@@ -88,7 +88,7 @@ export default function AdminHome({ children }) {
                         <div style={{ borderRadius: "10px" }} className="mt-2 p-3 d-flex themeBg justify-content-center align-items-center">
                             <div className="cFlex">
                                 <div className="themeBg">
-                                    <img className="text-center" style={{ width: "100px" }} src="/images/logo.jpeg"></img>
+                                    <img className="text-center" style={{ width: "200px" }} src="/images/logo.png"></img>
                                 </div>
                             </div>
                         </div>
