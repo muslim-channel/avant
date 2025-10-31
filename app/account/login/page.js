@@ -55,7 +55,7 @@ function LoginPageMain(props) {
                 {
                     phone_number: userNumber,
                     password: password,
-                    type: "ezvisa",
+                    type: "avant",
                     // amount: 200,
                 },
                 {
