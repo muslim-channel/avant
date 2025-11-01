@@ -484,7 +484,7 @@ export const getJobApplicationStatistics = async (filters = {}) => {
  */
 export const getGeneralStatistics = async () => {
     try {
-        const url = `${API_BASE_URL}/api/gen/travel_applications/general-stats/`;
+        const url = `${API_BASE_URL}/api/gen/travel_applications/general-stats/?registra=avant`;
 
         console.log("Fetching general statistics from URL: ", url);
 
